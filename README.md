@@ -184,7 +184,7 @@ Une partie complète est longue : environ 65 tours à deux joueurs, 146 à cinq
 
 ### Donner son avis
 
-Ouvrir une [Issue](https://github.com/pierredamien21/utbm-express/issues/new/choose), une par sujet : problème, idée ou simple avis. Le formulaire demande ce qui a été fait, ce qui était attendu et ce qui s'est passé ; une capture d'écran s'y glisse à la souris. Dire que tout a bien marché est utile aussi, avec l'ordinateur et la version de Java utilisés.
+Ouvrir une [Issue](https://github.com/pierredamien21/utbm-express/issues/new/choose), une par sujet : problème, idée ou simple avis. Le formulaire demande ce qui a été fait, ce qui était attendu et ce qui s'est passé ; une capture d'écran s'y glisse à la souris. Dire que tout a bien marché est utile aussi, avec l'ordinateur et la version de Java utilisés. Il faut un compte GitHub, qui est gratuit ; tout le reste se consulte et se télécharge sans compte.
 
 ### Points sur lesquels le groupe doit se prononcer
 
@@ -255,8 +255,6 @@ winget install EclipseAdoptium.Temurin.21.JDK
 git clone https://github.com/pierredamien21/utbm-express.git
 ```
 
-La première fois, Git ouvre une fenêtre pour se connecter à GitHub.
-
 ```powershell
 cd utbm-express\code
 ```
@@ -275,7 +273,7 @@ java -jar target\UTBM_Express.jar
 - Aucun dossier du chemin ne doit avoir d'apostrophe dans son nom.
 - Sous Linux ou macOS : `sh mvnw package`.
 
-Pour changer un fichier : une branche par changement, une construction réussie, puis une Pull Request vers `main`. Le [mode d'emploi du code](code/README.md) donne les autres commandes et les règles de travail. Le [guide de lecture](code/guide_de_lecture.md) présente le code en cinq lots, avec des questions, leurs réponses et un petit changement à essayer.
+Pour changer un fichier : une branche par changement, une construction réussie, puis une Pull Request vers `main`. Sans invitation dans le dépôt, travailler dans sa propre copie (bouton « Fork »). Le [mode d'emploi du code](code/README.md) donne les autres commandes et les règles de travail. Le [guide de lecture](code/guide_de_lecture.md) présente le code en cinq lots, avec des questions, leurs réponses et un petit changement à essayer.
 
 ## 9. Vérifications et résultats
 
