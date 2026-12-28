@@ -1,0 +1,39 @@
+\chapter{Introduction}
+
+Dans le cadre de l'UE AP4B, chaque groupe réadapte un jeu de société existant sous la forme d'une application Java, autour de l'univers de l'UTBM. Le jeu imposé cette année est \emph{Les Aventuriers du Rail}. Le sujet met l'accent sur la conception UML et sur la structure orientée objet du cœur du jeu ; l'interface graphique sert à illustrer le fonctionnement sans en être le point central.
+
+Notre adaptation s'appelle \emph{UTBM Express}. Les villes d'Amérique du Nord y sont remplacées par 40 arrêts réels de bus et de train et par 20 bâtiments des trois sites de l'UTBM (Belfort, Sevenans et Montbéliard). Ces lieux sont reliés par 83 routes : des tronçons des lignes qui desservent réellement les sites, et des trajets à pied sur chaque campus. Les tickets mission conduisent chaque joueur vers le bâtiment où l'attend un cours, un TD ou un TP. Les règles de l'édition USA sont conservées : seuls le plateau, le vocabulaire et le nombre de pions et de cartes changent. La partie se joue en ligne, chaque joueur sur son propre appareil.
+
+Ce rapport présente la conception de l'application, rendue le 18 décembre 2026, puis sa réalisation en Java (\cref{tab-versions}). Il suit la démarche du projet :
+\begin{itemize}
+  \item le \cref{ch-adaptation} présente le jeu de référence et son adaptation ;
+  \item le \cref{ch-besoins} décrit les besoins : acteurs, cas d'utilisation et scénarios ;
+  \item le \cref{ch-dynamique} montre le comportement du système (diagrammes de séquence système, d'activité et d'états-transitions) ;
+  \item le \cref{ch-statique} présente le diagramme de classes, la collaboration entre les objets et nos choix de conception orientée objet ;
+  \item le \cref{ch-tracabilite} relie chaque cas d'utilisation aux diagrammes et aux classes qui le réalisent ;
+  \item le \cref{ch-realisation} montre comment cette conception a été programmée : paquetages, classes ajoutées, partie en réseau local et vérifications ;
+  \item la conclusion (\cref{ch-conclusion}) énonce les hypothèses retenues, les limites du jeu et les résultats de parties automatiques.
+\end{itemize}
+
+\section*{Répartition du travail}
+Chaque membre a pris en charge une partie de la conception (\cref{tab-repartition}) ; les diagrammes d'états-transitions, de séquence de conception et de paquetages ont été réalisés en commun, comme le rapport.
+
+\begin{table}[H]
+  \centering
+  \caption{Contribution de chaque membre}\label{tab-repartition}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Membre} & \textbf{Contribution} \\
+    \midrule
+    Ruphine Serena MAGWA WABO & Diagramme de cas d'utilisation \\
+    Mafor KENFACK DJIOGUE & Scénarios des cas d'utilisation \\
+    Moyinib Pierre Damien NADJAK & Diagrammes de séquence système \\
+    Ayaba Jolie ATTIOGBE & Diagrammes d'activité \\
+    Koffi Peter AYISSOU & Diagramme de classes \\
+    % Programmation : ajouter ici une ligne par lot quand le groupe les aura répartis (code/guide_de_lecture.md).
+    Les cinq membres & Diagrammes d'états-transitions et de paquetages \\
+     & Diagrammes de séquence de conception \\
+     & Rédaction du rapport \\
+    \bottomrule
+  \end{tabular}
+\end{table}

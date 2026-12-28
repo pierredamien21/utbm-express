@@ -1,0 +1,84 @@
+\chapter{Conception dynamique}\label{ch-dynamique}
+
+Ce chapitre décrit le comportement du système sous trois angles. Les diagrammes de séquence système et d'activité reprennent les mêmes scénarios (\cref{sec-scenarios}) : une étape d'un scénario devient un message dans les premiers, une action dans les seconds. Le diagramme d'états-transitions suit une partie entière, de sa création à sa fin.
+
+\section{Diagrammes de séquence système}
+
+Un diagramme de séquence système traite l'application comme une boîte noire : il montre, pour un cas d'utilisation, les messages échangés entre l'acteur et le système, dans l'ordre. Les fragments (UML~2.5) \texttt{alt}, \texttt{opt}, \texttt{loop} et \texttt{break} représentent les choix, les étapes facultatives, les répétitions et les interruptions ; \texttt{ref} renvoie à un autre diagramme. Les gardes reprennent les lettres et les numéros des scénarios alternatifs, et une note précise les règles que les messages ne montrent pas.
+
+\subsection{S'authentifier}
+Le joueur demande à rejoindre une partie, puis saisit le numéro de salle et son pseudo (\cref{fig-dss-auth}) ; un fragment \texttt{break} traite l'annulation de la saisie (alternative D). Le système vérifie ensuite le numéro de salle, puis le pseudo. Un fragment \texttt{alt} à cinq opérandes distingue le cas nominal, où le joueur est ajouté à la partie et voit l'écran d'attente, des quatre cas de refus : numéro incorrect (A), champ vide (B), partie complète ou déjà démarrée (C) et pseudo déjà pris (E). Après A, B ou E, le système redemande la saisie.
+
+\figdss{dss_sauthentifier.png}{Diagramme de séquence système : S'authentifier}{fig-dss-auth}
+
+\needspace{0.8\textheight}
+\subsection{Créer une partie}
+Le diagramme (\cref{fig-dss-creer}) suit les étapes i à viii du scénario. Un fragment \texttt{break} traite l'annulation avant la création (alternative C). Un premier \texttt{alt} sépare un nombre de joueurs valide d'un nombre invalide (alternative A) ; à l'intérieur, les fragments \texttt{opt} [veutJouer] ne s'exécutent que si l'hôte joue, et un second \texttt{alt} traite le pseudo refusé ou manquant (alternative B). Après la création de la partie, la génération du numéro de salle et l'initialisation du matériel, une boucle \texttt{loop} affiche les joueurs entrés tant que la salle est incomplète (alternative E), puis le système lance la partie et la met en place. Un dernier fragment \texttt{opt} décrit le départ de l'hôte (alternative D) : s'il survient avant le lancement, le rôle d'hôte est transmis au premier joueur arrivé.
+
+\figdss{dss_creer_partie.png}{Diagramme de séquence système : Créer une partie}{fig-dss-creer}
+
+\needspace{0.8\textheight}
+\subsection{Rejoindre une partie}
+Un fragment \texttt{ref} renvoie au diagramme \enquote{S'authentifier} pour les deux premières étapes (\cref{fig-dss-rejoindre}). Le système attribue ensuite au joueur une couleur de pions et lui confirme son entrée dans la salle. Un fragment \texttt{break} décrit le départ du joueur avant le lancement (5a) : il est retiré et sa place est libérée. Au lancement, le système met la partie en place, renouvelle les cinq cartes visibles si trois Pass y figurent, puis propose trois tickets mission. Un second \texttt{break} traite le départ pendant le choix des tickets (7b), et un \texttt{alt} vérifie qu'au moins deux tickets sont gardés (7a). La partie commence quand tous les joueurs ont choisi.
+
+\figdss{dss_rejoindre_partie.png}{Diagramme de séquence système : Rejoindre une partie}{fig-dss-rejoindre}
+
+\needspace{0.8\textheight}
+\subsection{Jouer son tour}
+Le système annonce le début du tour (\cref{fig-dss-tour}). Si une action est possible, le joueur la choisit, et un \texttt{alt} à trois opérandes appelle par un fragment \texttt{ref} le diagramme de l'action choisie ; le système compte ensuite les pions du joueur et déclenche le dernier tour s'il en reste 2 ou moins (4a). Sinon, il signale qu'aucune action n'est possible (2a). Un second \texttt{alt} distingue la fin de partie, avec le décompte final et le classement, du passage au joueur suivant. Le fragment \texttt{opt} [*a] traite le départ d'un joueur, qui peut survenir à tout moment ; s'il ne reste alors qu'un seul joueur, celui-ci est déclaré vainqueur.
+
+\figdss{dss_jouer_son_tour.png}{Diagramme de séquence système : Jouer son tour}{fig-dss-tour}
+
+\needspace{0.8\textheight}
+\subsection{Piocher des cartes Ligne}
+Une boucle \texttt{loop} répète la prise d'une carte deux fois, ou une seule fois si la première carte est un Pass visible (\cref{fig-dss-piocher}). Pour chaque carte, le système vérifie le choix du joueur : un \texttt{alt} sépare la carte permise du Pass visible pris en deuxième carte, qui est refusé. Pour une carte permise, le système remélange la défausse si la pioche est vide, ajoute la carte à la main, remplace la carte visible prise et renouvelle les cinq cartes visibles si trois Pass y figurent ; chacune de ces étapes conditionnelles est un fragment \texttt{opt}. Le système affiche enfin la main du joueur.
+
+\figdss{dss_piocher_cartes_ligne.png}{Diagramme de séquence système : Piocher des cartes Ligne}{fig-dss-piocher}
+
+\needspace{0.8\textheight}
+\subsection{Prendre une route}
+Le joueur transmet en un seul message la route choisie et les cartes jouées (\cref{fig-dss-route}). Le système effectue trois vérifications successives : la route est libre, les cartes conviennent, le joueur a assez de pions. Un fragment \texttt{alt} sépare le cas où les trois conditions sont satisfaites, dans lequel le système pose les pions, défausse les cartes, ajoute les points et affiche la route prise, du cas de refus, dans lequel le joueur est invité à faire un nouveau choix. La note détaille les règles de chaque vérification (routes doubles, routes grises, Pass) et le barème des points.
+
+\figdss{dss_prendre_route.png}{Diagramme de séquence système : Prendre une route}{fig-dss-route}
+
+\needspace{0.8\textheight}
+\subsection{Choisir des tickets mission}
+Le joueur demande des tickets ; le système en propose trois, ou ceux qui restent dans la pioche s'il y en a moins (\cref{fig-dss-tickets}). Le joueur indique les tickets qu'il garde, et le système vérifie ce choix. Un fragment \texttt{alt} sépare le cas nominal, où les tickets rendus sont remis sous la pioche, du refus lorsque aucun ticket n'est gardé ; le système propose alors à nouveau les mêmes tickets.
+
+\figdss{dss_choisir_tickets_mission.png}{Diagramme de séquence système : Choisir des tickets mission}{fig-dss-tickets}
+
+\section{Diagrammes d'activité}
+
+Un diagramme d'activité montre le déroulement d'un cas d'utilisation comme un enchaînement d'actions. Chaque couloir regroupe les actions d'un participant : le joueur (ou l'hôte) à gauche, le système à droite. Un losange est une décision quand une seule flèche y entre, avec une condition entre crochets sur chaque sortie ; c'est une fusion quand plusieurs flèches y entrent. Le disque cerclé termine l'activité ; le cercle barré termine seulement le chemin qui y mène (annulation, refus, départ du joueur). Chaque diagramme reprend le scénario du cas (\cref{sec-scenarios}) et son diagramme de séquence système.
+
+Le départ d'un joueur, qui peut survenir à tout moment (alternative *a de \enquote{Jouer son tour}), n'est pas représenté par une région interruptible : pour garder les diagrammes lisibles, seules ses conséquences y figurent (place libérée, joueur sauté, mention \enquote{a quitté}, dernier joueur déclaré gagnant).
+
+\needspace{0.8\textheight}
+\subsection{S'authentifier}
+Le diagramme (\cref{fig-act-auth}) met en évidence l'ordre des contrôles du système. Après l'affichage des deux champs, le joueur peut annuler, ce qui le ramène à l'écran d'accueil et termine ce chemin. Sinon, quatre décisions s'enchaînent : champs remplis, numéro de salle correct, pseudo libre, place disponible. Les trois premiers échecs renvoient le joueur à la saisie par un nœud de fusion placé avant celle-ci ; une partie complète ou déjà commencée termine le chemin par un refus. Lorsque tous les contrôles réussissent, le joueur est ajouté à la partie et voit l'écran d'attente.
+
+\figdss{activite_sauthentifier.png}{Diagramme d'activité : S'authentifier}{fig-act-auth}
+
+\needspace{0.8\textheight}
+\subsection{Créer une partie}
+L'hôte renseigne le nombre de joueurs et, s'il joue, son pseudo (\cref{fig-act-creer}) ; il peut aussi annuler, auquel cas aucune partie n'est créée. Un nombre de joueurs hors de l'intervalle de 2 à 5 est refusé, et l'hôte corrige sa saisie. Si l'hôte veut jouer, son pseudo est vérifié avant qu'il soit enregistré comme joueur. Le système crée ensuite la partie, génère le numéro de salle et initialise le matériel. Une boucle, formée d'une fusion et d'une décision, affiche les joueurs entrés tant que la salle est incomplète ; elle traite aussi le retrait de l'hôte, dont le rôle passe au premier joueur arrivé. Quand le nombre de joueurs choisi est atteint, la partie se lance automatiquement.
+
+\figdss{activite_creer_partie.png}{Diagramme d'activité : Créer une partie}{fig-act-creer}
+
+\needspace{0.8\textheight}
+\subsection{Rejoindre une partie}
+L'authentification est représentée par une seule action, qui renvoie au cas inclus \enquote{S'authentifier} ; un échec termine le chemin (\cref{fig-act-rejoindre}). Le joueur reçoit ensuite une couleur de pions et attend que la salle soit complète ; s'il quitte la salle ou perd la connexion avant le lancement, il est retiré et sa place est libérée. Au lancement, le système met la partie en place et propose trois tickets mission à chaque joueur. Le joueur doit en garder au moins deux, faute de quoi le système le lui redemande ; s'il quitte la partie à ce moment, celle-ci continue sans lui. La partie commence lorsque tous les joueurs présents ont choisi leurs tickets.
+
+\figdss{activite_rejoindre_partie.png}{Diagramme d'activité : Rejoindre une partie}{fig-act-rejoindre}
+
+\needspace{0.8\textheight}
+\subsection{Jouer son tour}
+Ce diagramme décrit un tour et sa répétition : le flux revient au début du tour du joueur suivant (\cref{fig-act-tour}). Si aucune action n'est possible, le système l'indique et le tour passe. Sinon, le joueur choisit l'une des trois actions, chacune résumée en une action du système ; une route refusée le ramène au choix de l'action. Le système vérifie ensuite les pions restants et déclenche si besoin le dernier tour. À la fin du dernier tour, ou si plus aucun joueur ne peut agir, il révèle et compte les tickets mission, attribue le bonus du plus long trajet et affiche le classement final. S'il ne reste qu'un seul joueur, celui-ci est déclaré gagnant.
+
+\figdss{activite_jouer_son_tour.png}{Diagramme d'activité : Jouer son tour}{fig-act-tour}
+
+\needspace{0.8\textheight}
+\section{Diagramme d'états-transitions}
+Un diagramme d'états-transitions montre les états successifs d'un objet et les événements qui le font passer de l'un à l'autre. Celui de la \cref{fig-etats} décrit le cycle de vie d'une \texttt{Partie} : ses cinq états sont les valeurs de l'énumération \texttt{EtatPartie} du diagramme de classes (\cref{fig-classes}). Une partie \texttt{CREEE} accueille les joueurs, puis se lance dès que la salle est complète. L'état composite \enquote{Partie lancée} regroupe la mise en place, où chacun choisit ses tickets mission, le jeu en cours et le dernier tour, déclenché quand un joueur finit son tour avec 2 pions ou moins. La partie se termine de trois façons : le dernier tour est achevé, plus aucun joueur ne peut agir, ou il ne reste qu'un seul joueur. Dans les deux premiers cas, \texttt{calculerScoresFinaux} établit les scores ; dans le troisième, le joueur restant gagne sans décompte.
+
+\figdss{etats_transitions_partie.png}{Diagramme d'états-transitions : cycle de vie d'une partie}{fig-etats}

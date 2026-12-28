@@ -1,0 +1,39 @@
+\chapter{Conclusion}\label{ch-conclusion}
+
+Ce rapport a présenté la conception d'UTBM Express, puis sa réalisation. Deux acteurs et sept cas d'utilisation, détaillés par des scénarios, décrivent les besoins. Sept diagrammes de séquence système et quatre diagrammes d'activité suivent ces scénarios, et un diagramme d'états-transitions le cycle de vie d'une partie. Un diagramme de classes structure le cœur du jeu, et deux séquences de conception détaillent les appels entre ses objets. L'interface graphique et le réseau ont été ajoutés autour de ce cœur sans le modifier.
+
+Trois difficultés ont marqué la conception : rester fidèle aux règles tout en traitant les situations propres au jeu en ligne, absentes du livret ; garder un vocabulaire unique ; et maintenir les documents cohérents entre eux. Leur relecture croisée a permis de corriger plusieurs diagrammes avant la programmation, qui a pu reprendre le diagramme de classes tel quel et n'a demandé que les précisions données en \cref{sec-precisions}.
+
+\section{Hypothèses}
+Le projet repose sur trois hypothèses :
+\begin{itemize}
+  \item tous les joueurs sont des personnes : cette version ne prévoit pas de joueur contrôlé par l'ordinateur ;
+  \item la partie en ligne est volontairement simple, le cours portant sur la programmation orientée objet : un même réseau local, ni compte ni sauvegarde, et pas de retour pour un joueur parti ;
+  \item les règles de l'édition USA sont conservées, à la taille du jeu près (\cref{sec-regles}).
+\end{itemize}
+
+\section{Résultats et limites}\label{sec-limites}
+Des joueurs automatiques ont joué 18~000 parties, toutes allées jusqu'à leur fin normale. Ces joueurs sont simples : le \cref{tab-parties} donne seulement des ordres de grandeur.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Parties jouées par des joueurs automatiques (moyennes de 500 parties par colonne)}\label{tab-parties}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    & \textbf{2 joueurs} & \textbf{3 joueurs} & \textbf{4 joueurs} & \textbf{5 joueurs} \\
+    \midrule
+    Tours, tous joueurs confondus & 65 & 89 & 116 & 146 \\
+    Tickets mission réussis & 59~\% & 35~\% & 34~\% & 25~\% \\
+    Score moyen & 39 & 22 & 20 & 15 \\
+    Score du gagnant & 59 & 49 & 52 & 50 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Ces parties et les données du plateau font apparaître plusieurs limites :
+\begin{itemize}
+  \item à partir de 3 joueurs, les tickets mission sont souvent bloqués, car seuls deux ou trois arrêts mènent en bus aux bâtiments de chaque site ; à 5 joueurs, un ticket sur quatre seulement est réussi ;
+  \item 63 routes sur 83 ne font qu'une case (échelle réelle, trajets à pied), d'où des scores modestes ;
+  \item avec 8 cartes par couleur et 8 Pass, il reste presque toujours des cartes visibles ; si tous les joueurs gardaient leurs cartes en main, il n'y en aurait aucune pendant près d'un tour sur cinq à 4 ou 5 joueurs ;
+  \item les données réelles évoluent : les horaires changent chaque année, l'arrêt Mieg, remplacé sur le plateau par Saget, est fermé jusqu'au 1\textsuperscript{er} février 2027, et la ligne 57 ne circule que les jours d'école.
+\end{itemize}

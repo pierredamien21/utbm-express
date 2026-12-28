@@ -1,0 +1,78 @@
+\chapter{Le jeu et son adaptation}\label{ch-adaptation}
+
+\section{Le jeu de référence}
+
+\emph{Les Aventuriers du Rail}, édité par Days of Wonder, est un jeu de plateau pour 2 à 5 joueurs. Dans l'édition USA, qui sert de référence, 36 villes d'Amérique du Nord sont reliées par des routes colorées de 1 à 6 cases. Chaque joueur dispose de 45 wagons ; le matériel comprend 110 cartes Wagon (8 couleurs et 14 locomotives, qui servent de jokers) et 30 tickets Destination. Les joueurs prennent des routes en jouant des cartes de la couleur voulue, pour relier les villes de leurs tickets et marquer des points. Ces règles sont conservées dans UTBM Express ; elles sont détaillées en \cref{sec-regles}.
+
+\section{Le thème et le plateau}
+
+Trois exigences ont guidé l'adaptation : respecter exactement les règles de l'édition USA, donner un sens à tout chemin du plateau et ne s'appuyer que sur des données réelles de l'UTBM. D'autres thèmes (parcours vers le diplôme, carte des savoirs, services administratifs, calendrier de l'année) ont été écartés, car leurs routes n'avaient de sens que dans une direction ou ne correspondaient à rien de réel. Le thème retenu reprend le principe du jeu original : les villes sont de vrais lieux et les routes de vraies liaisons, si bien que tout chemin est un trajet réel.
+
+\paragraph{Lieux.} Le plateau (\cref{fig-plateau}) compte 40 arrêts réels de bus et de train et 20 bâtiments de l'UTBM, répartis sur trois sites délimités par un contour. Les bâtiments sont ceux des plans officiels des campus : dix à Belfort (bâtiments A à I et Maison des élèves), sept à Sevenans (Pont, Tour, Château, Rotonde, Pavillon S, Plateforme TITAN et RU-ME) et trois à Montbéliard (bâtiment M, bibliothèque et restaurant universitaire). Les arrêts de chaque site sont ceux que l'UTBM indique pour y accéder.
+
+\paragraph{Routes.} Chaque route de bus ou de train relie deux arrêts consécutifs d'une même ligne réelle. Sa longueur traduit le temps de trajet relevé dans les horaires officiels : une case correspond à quatre minutes, arrondies au plus proche, avec un minimum d'une case. La plus longue liaison, la ligne X entre la gare de Belfort et l'arrêt Acropole de Montbéliard (24 à 25 minutes), tient ainsi dans la limite de six cases du jeu original. Les 83 routes se répartissent en quatre catégories : 35 trajets à pied, routes grises d'une case entre deux bâtiments d'un même site ou entre un arrêt de site et un bâtiment ; 19 routes simples, de la couleur de leur ligne ; 15 routes doubles, là où deux lignes circulent réellement (par exemple les lignes 2 et 3 entre la gare de Belfort et Multiplexe), dont deux ont une voie grise ; et 14 rails neutres, entièrement gris, sur les lignes secondaires Optymo 4, 5, 35 et 57 et évolitY F. Comme dans le jeu original, les deux voies d'une route double ne sont utilisables qu'à 4 ou 5 joueurs : à 2 ou 3 joueurs, une seule des deux voies peut être prise, et un joueur ne peut jamais prendre les deux.
+
+\paragraph{Couleurs.} La couleur d'une route est la couleur officielle de sa ligne : elle indique quelles cartes Ligne jouer pour la prendre. La couleur des pions, posés sur une route prise, indique à quel joueur elle appartient. Le numéro de la ligne, inscrit sur chaque case, distingue deux couleurs officielles proches.
+
+\paragraph{Sources et vérifications.} Les données viennent de sources officielles : fichiers GTFS des réseaux Optymo et évolitY, horaires SNCF et plans des campus. Un calcul a vérifié qu'aucun arrêt n'est un cul-de-sac, qu'aucune route ne coupe à elle seule le réseau en deux, que chaque site et chaque bâtiment est accessible par deux chemins sans route commune et qu'aucune route n'en croise une autre.
+
+\paragraph{Tickets mission.} Chaque ticket mission représente un étudiant qui doit se rendre à une séance. Les 14 tickets Cours mènent à un bâtiment doté d'un amphithéâtre, les 7 tickets TD au bâtiment A (salles de cours) ou au Château (langues), et les 9 tickets TP à un bâtiment d'ateliers (Pont, Plateforme TITAN, bâtiment M). 18 tickets partent d'un arrêt de bus, 3 d'une gare et 9 d'un bâtiment d'un autre site. Comme dans le jeu original, la valeur d'un ticket est la longueur, en cases, du plus court trajet entre son départ et son arrivée ; elle va de 4 à 20 points.
+
+\section{Correspondance avec le jeu original}
+
+Le \cref{tab-correspondance} met en regard les éléments du jeu original et ceux d'UTBM Express, avec l'élément du diagramme de classes (\cref{ch-statique}) qui représente chacun d'eux.
+
+\begin{table}[!htb]
+  \centering\small
+  \caption{Correspondance entre le jeu original et UTBM Express}\label{tab-correspondance}
+  \renewcommand{\arraystretch}{1.2}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{4.6cm}@{}}
+    \toprule
+    \textbf{Aventuriers du Rail USA} & \textbf{UTBM Express} & \textbf{Diagramme de classes} \\
+    \midrule
+    Plateau de l'Amérique du Nord & Réseau de transport réel entre Belfort, Sevenans et Montbéliard & \texttt{Plateau}, \texttt{Site} \\
+    36 villes & 40 arrêts de bus et de train et 20 bâtiments UTBM & \texttt{Lieu} \\
+    Routes de 1 à 6 cases & Tronçons de lignes réelles de 1 à 6 cases (1 case = 4 minutes) et trajets à pied d'une case & \texttt{Route} \\
+    Couleur d'une route & Couleur officielle de l'une des 8 lignes principales & \texttt{Couleur} \\
+    Routes grises & Rails neutres et trajets à pied, toute couleur acceptée & \texttt{Couleur} : \texttt{GRIS} ; \texttt{Route} : \texttt{aPied} \\
+    Routes doubles, deux voies à 4 ou 5 joueurs & Deux lignes réelles sur le même tronçon, deux voies à 4 ou 5 joueurs & \texttt{Plateau} : \texttt{getRoutesLibres} \\
+    Cartes Wagon (8 couleurs) & Cartes Ligne, une couleur par ligne principale & \texttt{CarteLigne} \\
+    Locomotives (jokers) & Pass & \texttt{CarteLigne} sans couleur \\
+    30 tickets Destination, de ville à ville & 30 tickets mission Cours, TD ou TP, vers un bâtiment UTBM & \texttt{TicketMission}, \texttt{TypeSeance} \\
+    45 wagons par joueur & 28 pions par joueur & \texttt{Joueur} : \texttt{PIONS\_DEPART} \\
+    Points des routes : 1, 2, 4, 7, 10, 15 & Identique & \texttt{Route} : \texttt{POINTS} \\
+    Dernier tour à 2 wagons ou moins & Identique, à 2 pions ou moins & \texttt{Partie} : \texttt{SEUIL\_DERNIER\_TOUR} \\
+    Plus long chemin continu : 10 points & Identique & \texttt{Partie} : \texttt{BONUS\_PLUS\_LONG\_CHEMIN} \\
+    2 à 5 joueurs autour d'une table & 2 à 5 joueurs en ligne, chacun sur son appareil & \texttt{Partie} : \texttt{JOUEURS\_MIN}, \texttt{JOUEURS\_MAX} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+La seule adaptation des règles porte sur la taille du jeu, car le réseau des trois sites est plus petit que l'Amérique du Nord. L'éditeur procède de la même façon dans l'édition New York, qui garde les mêmes règles avec 15 pièces par joueur au lieu de 45 ; UTBM Express en donne 28, et réduit le nombre de cartes Ligne dans la même proportion (\cref{sec-precisions}).
+
+\section{Règles retenues}\label{sec-regles}
+
+Les règles d'UTBM Express sont celles de l'édition USA, dans le vocabulaire du projet ; les scénarios (\cref{sec-scenarios}) les détaillent étape par étape.
+
+\paragraph{Mise en place.} Chaque joueur reçoit 28 pions, 4 cartes Ligne et 3 tickets mission, dont il garde au moins 2 ; les tickets rendus retournent sous la pioche. Cinq cartes Ligne sont posées face visible à côté de la pioche.
+
+\paragraph{Tour de jeu.} Les joueurs jouent l'un après l'autre, dans l'ordre de leur arrivée dans la salle. À son tour, un joueur effectue une seule des trois actions suivantes :
+\begin{enumerate}
+  \item \emph{Piocher des cartes Ligne} : prendre deux cartes, parmi les cinq visibles ou sur le dessus de la pioche. Un Pass visible pris en première carte compte pour deux cartes ; il ne peut pas être pris en deuxième carte. Un Pass tiré de la pioche compte comme une carte ordinaire. Chaque carte visible prise est aussitôt remplacée. Si trois des cinq cartes visibles sont des Pass, les cinq sont défaussées et remplacées. Quand la pioche est vide, la défausse est mélangée pour former une nouvelle pioche.
+  \item \emph{Prendre une route} : jouer autant de cartes de la couleur de la route qu'elle compte de cases, puis y poser autant de pions. Une route grise se prend avec des cartes d'une même couleur, au choix du joueur ; un Pass remplace une carte de n'importe quelle couleur. La route rapporte aussitôt ses points.
+  \item \emph{Choisir des tickets mission} : piocher trois tickets et en garder au moins un ; les autres retournent sous la pioche.
+\end{enumerate}
+
+% Plateau en paysage, sur la page qui suit.
+\afterpage{\figpaysage{plateau_UTBM_Express.jpg}{Le plateau d'UTBM Express}{fig-plateau}}
+
+\paragraph{Fin de partie.} Lorsqu'un joueur n'a plus que 2 pions ou moins, chaque joueur, lui compris, joue un dernier tour. Chaque ticket mission dont les deux lieux sont reliés par une chaîne continue de routes du joueur rapporte ses points ; chaque ticket non relié les fait perdre. Le joueur qui possède le plus long trajet continu reçoit 10 points de bonus, et chacun des joueurs à égalité les reçoit. Le joueur qui totalise le plus de points gagne ; en cas d'égalité, l'emporte celui qui a réussi le plus de tickets, puis celui qui a le plus long trajet.
+
+\paragraph{Situations absentes des règles.} Le livret ne traite pas certaines situations, souvent propres au jeu en ligne. Le groupe les a tranchées ainsi :
+\begin{itemize}
+  \item un joueur qui ne peut faire aucune des trois actions passe son tour ; si plus aucun joueur ne peut agir, la partie se termine par le décompte final ;
+  \item un joueur qui quitte la partie ou perd la connexion ne peut pas revenir ; ses routes restent prises et il garde les points déjà marqués, mais ses tickets mission ne sont pas comptés, il ne peut plus gagner et apparaît comme \enquote{a quitté} au classement ;
+  \item s'il ne reste qu'un seul joueur, celui-ci gagne directement, sans décompte.
+\end{itemize}
+
+\paragraph{Partie en ligne.} Chaque joueur joue sur son propre appareil : sa main et ses tickets mission restent privés, tandis que le plateau, les cartes visibles et les scores sont communs. Il n'y a pas de compte utilisateur : l'hôte crée une salle, à laquelle le système attribue un numéro unique, et les autres joueurs la rejoignent avec ce numéro et un pseudo libre. La partie se lance automatiquement dès que la salle est complète. Si l'hôte quitte la salle avant le lancement, ce rôle passe au premier joueur arrivé.

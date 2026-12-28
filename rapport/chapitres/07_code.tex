@@ -1,0 +1,36 @@
+\chapter{Réalisation en Java}\label{ch-realisation}
+
+Ce chapitre montre comment la conception a été programmée : ce qui s'y ajoute et ce que le code a précisé. Le programme est écrit en Java~17. Son interface utilise Swing et la bibliothèque FlatLaf ; ses données sont des fichiers JSON, lus avec Gson. Maven le compile, lance les tests JUnit~5 et produit un seul fichier \texttt{.jar}, bibliothèques comprises.
+
+\section{Paquetages}\label{sec-paquetages}
+Le code est réparti en quatre paquetages (\cref{fig-paquetages}). \texttt{modele} contient les règles, c'est-à-dire les onze classes et les cinq énumérations du diagramme de classes, et les types qu'il échange avec les écrans ; \texttt{donnees} lit les lieux, les routes, les cartes et les tickets ; \texttt{interfacegraphique} contient les écrans et leurs contrôleurs ; \texttt{enligne}, les échanges entre les appareils des joueurs. La classe \texttt{Lanceur} crée ces objets et les relie. \texttt{modele} n'importe aucun autre paquetage, ce qu'un test vérifie à chaque construction : les règles ont ainsi été programmées et testées avant l'interface. Il forme un seul paquetage, car \texttt{Route} connaît son propriétaire et \texttt{Joueur} vérifie s'il peut prendre une route : séparer ces deux classes créerait une dépendance circulaire.
+
+\figdss{paquetages.png}{Diagramme de paquetages}{fig-paquetages}
+
+\needspace{0.8\textheight}
+\section{Classes ajoutées}\label{sec-ajoutees}
+Le diagramme de classes (\cref{fig-classes}) est programmé tel quel : à chaque construction, un test compare ses attributs, ses associations, ses opérations et ses héritages avec le code. Les classes de la \cref{fig-classes-realisation}, qui ne montre que leurs liens principaux, l'entourent selon le patron modèle-vue-contrôleur. Un écran affiche la partie et signale les gestes du joueur à son contrôleur par \texttt{EcouteurEcran} ; la \texttt{Partie} reste seule juge des règles. Le contrôleur agit par l'interface \texttt{ActionsJoueur}, qui a deux réalisations : \texttt{ActionsLocales} appelle la \texttt{Partie} du même programme, \texttt{ActionsDistantes} envoie l'action à l'appareil de l'hôte. Grâce à ce polymorphisme, le contrôleur n'a pas à savoir laquelle il utilise, et le jeu en réseau garde les mêmes écrans et les mêmes règles. La réponse revient par \texttt{EcouteurPartie} : soit un \texttt{EtatVisible}, limité à ce que ce joueur a le droit de voir, soit la raison du refus, portée par une \texttt{ActionRefuseeException} que la \texttt{Partie} lance avant d'avoir rien modifié.
+
+\figdss{diagramme_classes_realisation.png}{Classes ajoutées pendant la programmation}{fig-classes-realisation}
+
+\section{Partie en réseau local}\label{sec-reseau}
+Les appareils des joueurs sont reliés au même réseau local, sans serveur ni hébergement. Quand un joueur saisit le numéro de salle, son programme demande à tout le réseau quel appareil héberge cette salle, puis s'y connecte. La \texttt{Partie} se trouve dans le programme de l'hôte, qui contrôle chaque action et renvoie à chacun son \texttt{EtatVisible} : un joueur ne reçoit jamais la main d'un autre, et les tickets mission des autres ne lui parviennent qu'avec le classement. Ce programme doit donc \textbf{rester ouvert jusqu'au classement}, même si l'hôte ne joue pas ou a quitté la partie : s'il se ferme, la partie s'arrête pour tous. Un appareil muet plus de 30 secondes compte comme parti.
+
+\section{Ce que la programmation a précisé}\label{sec-precisions}
+\begin{itemize}
+  \item \textbf{Joueur parti.} Il garde les points qu'il avait, mais le décompte final ne compte ni ses tickets mission ni son trajet. Le dernier tour prévoit un tour par joueur présent au lancement ; le sien est sauté.
+  \item \textbf{Cartes visibles.} Elles sont aussi complétées après la prise d'une route, quand la pioche était vide.
+  \item \textbf{Cartes Ligne.} Il y en a 8 par couleur et 8 Pass, soit 72 cartes : les proportions du jeu original (12 par couleur et 14 locomotives pour 45 wagons) ramenées à 28 pions.
+  \item \textbf{Salle.} Le numéro de salle a quatre chiffres tirés au hasard. Il n'est pas comparé à ceux des autres salles du réseau : deux salles ont une chance sur 9~000 d'avoir le même. Le pseudo a 14 caractères au plus.
+  \item \textbf{Choix d'une route.} Chez le joueur qui la choisit, la vue plonge vers cette route, seule à l'écran avec ses deux lieux, puis revient à tout le plateau quand les pions y sont. Les autres gardent le plateau entier.
+  \item \textbf{Un seul ordinateur.} Il peut aussi servir à tous : \enquote{Au tour de\dots} cache alors la main entre deux tours.
+\end{itemize}
+
+\section{Vérifications}\label{sec-verifications}
+À chaque construction, 352 tests contrôlent les règles, les données, les écrans et le réseau. Des joueurs automatiques, qui n'existent que dans les tests, y jouent des parties entières de 2 à 5 joueurs, contrôlées après chaque action. S'y ajoutent 18~000 parties, dont les résultats figurent en \cref{sec-limites}, et 48 parties en réseau entre deux programmes sous Windows et deux sous Linux, sur un même ordinateur : le classement a toujours été le même dans les quatre programmes. La \cref{fig-ecran} montre l'écran d'un joueur.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=\dimexpr\pagegoal-\pagetotal-3.6\baselineskip\relax,keepaspectratio]{ecran_partie.png}
+  \caption{Écran de partie, à cinq joueurs}\label{fig-ecran}
+\end{figure}

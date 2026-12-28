@@ -1,0 +1,116 @@
+\chapter{Conception statique}\label{ch-statique}
+
+Ce chapitre présente la structure du cœur du jeu : ses classes, la façon dont elles collaborent et nos choix de conception orientée objet.
+
+\section{Diagramme de classes}
+
+Le diagramme de classes (\cref{fig-classes}) décrit le cœur du jeu ; il est présenté en pleine page, et le PDF permet de l'agrandir. Le \cref{tab-classes} résume le rôle de chaque classe. Les classes de l'interface graphique et du réseau, ajoutées pendant la programmation, figurent dans un second diagramme (\cref{fig-classes-realisation}).
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Rôle des classes}\label{tab-classes}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.4cm} >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{Classe} & \textbf{Rôle} \\
+    \midrule
+    \multicolumn{2}{l}{\emph{Plateau}} \\
+    \texttt{Graphe} & Ensemble des lieux et des routes ; sait si deux lieux sont reliés. \\
+    \texttt{Plateau} & Hérite de \texttt{Graphe}. Donne les routes libres selon le nombre de joueurs, les routes d'un joueur et son plus long chemin. \\
+    \texttt{Lieu} & Bâtiment ou arrêt, rattaché ou non à un site. \\
+    \texttt{Route} & Liaison entre deux lieux, avec une couleur, une longueur et un indicateur de trajet à pied ; calcule ses points et retient son propriétaire. \\
+    \midrule
+    \multicolumn{2}{l}{\emph{Cartes}} \\
+    \texttt{Carte} & Classe abstraite : l'identifiant commun à toutes les cartes. \\
+    \texttt{CarteLigne} & Carte d'une couleur de ligne, ou Pass quand elle n'a pas de couleur. \\
+    \texttt{TicketMission} & Objectif qui relie deux lieux, avec un type de séance (Cours, TD, TP), une salle de cours et des points. \\
+    \texttt{Pioche<T>} & Pile de cartes et défausse, mélangées avec un générateur aléatoire. \\
+    \midrule
+    \multicolumn{2}{l}{\emph{Partie et joueurs}} \\
+    \texttt{Partie} & Regroupe les règles (constantes), le numéro de salle, l'état de la partie, le joueur courant, l'hôte et les cartes visibles ; vérifie le numéro de salle et le pseudo, enchaîne les actions des joueurs et retire ceux qui partent. \\
+    \texttt{Joueur} & Pseudo, couleur des pions, pions restants, score, main et tickets proposés ; indique s'il a quitté la partie. \\
+    \texttt{Main} & Cartes Ligne et tickets mission d'un joueur. \\
+    \midrule
+    \emph{Énumérations} & \texttt{Couleur}, \texttt{CouleurPion}, \texttt{TypeSeance}, \texttt{Site}, \texttt{EtatPartie}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% Page paysage du diagramme, entre les rôles des classes et leur collaboration.
+\figpaysage{diagramme_classes.png}{Diagramme de classes}{fig-classes}
+
+\section{Collaboration des classes pendant un tour}\label{sec-collaboration}
+
+Le \cref{tab-collaboration} montre comment les classes communiquent pendant un tour où le joueur pioche une carte visible puis la carte du dessus de la pioche, jusqu'au début du tour suivant. L'interface graphique, décrite au \cref{ch-realisation}, transmet seulement les choix du joueur aux opérations publiques de \texttt{Partie}, qui sollicite ensuite les autres objets.
+
+\begin{table}[H] % reste sous son introduction
+  \centering\small
+  \caption{Appels échangés pendant un tour où le joueur pioche deux cartes Ligne}\label{tab-collaboration}
+  \begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}X@{}}
+    \toprule
+    & \textbf{Appelant $\rightarrow$ appelé} & \textbf{Message} & \textbf{Effet} \\
+    \midrule
+    1 & Interface $\rightarrow$ \texttt{Partie} & \texttt{getJoueurCourant()} & Désigne le joueur dont c'est le tour. \\
+    2 & Interface $\rightarrow$ \texttt{Partie} & \texttt{prendreCarteVisible(indice)} & Transmet le choix du joueur : l'une des 5 cartes visibles. \\
+    3 & \texttt{Partie} $\rightarrow$ \texttt{CarteLigne} & \texttt{estUnPass()} & Ce n'est pas un Pass : \texttt{cartesLignePiochees} passe à 1. \\
+    4 & \texttt{Partie} $\rightarrow$ \texttt{Joueur} & \texttt{getMain()} & Donne la main du joueur courant. \\
+    5 & \texttt{Partie} $\rightarrow$ \texttt{Main} & \texttt{ajouterCarteLigne(carte)} & La carte entre dans la main. \\
+    6 & \texttt{Partie} $\rightarrow$ \texttt{Partie} & \texttt{completerCartesVisibles()} & Remplace la carte prise avant que le joueur choisisse la suivante. \\
+    7 & \texttt{Partie} $\rightarrow$ \texttt{Pioche<CarteLigne>} & \texttt{piocher()} & Donne la carte du dessus, après avoir mélangé la défausse si la pioche est vide. \\
+    8 & \texttt{Partie} $\rightarrow$ \texttt{CarteLigne} & \texttt{estUnPass()} & Appelé sur les 5 cartes visibles : si 3 sont des Pass, la \texttt{Partie} les défausse et en pose 5 nouvelles. \\
+    9 & Interface $\rightarrow$ \texttt{Partie} & \texttt{prendreCarteCachee()} & Le joueur prend sa deuxième carte sur la pioche. \\
+    10 & \texttt{Partie} $\rightarrow$ \texttt{Pioche<CarteLigne>} & \texttt{piocher()} & La carte tirée entre dans la main ; \texttt{cartesLignePiochees} vaut 2 et l'action est finie. \\
+    11 & \texttt{Partie} $\rightarrow$ \texttt{Joueur} & \texttt{getPions()} & Contrôle fait après chaque action : avec 2 pions ou moins, la partie passe à l'état \texttt{DERNIER\_TOUR}. \\
+    12 & \texttt{Partie} $\rightarrow$ \texttt{Partie} & \texttt{passerAuJoueurSuivant()} & Remet \texttt{cartesLignePiochees} à 0 et avance \texttt{indexJoueurCourant}, en sautant les joueurs dont \texttt{aQuitte()} est vrai. \\
+    13 & \texttt{Partie} $\rightarrow$ \texttt{Partie} & \texttt{peutAgir(joueur)} & Vérifie que le nouveau joueur peut agir ; sinon, son tour est passé. \\
+    14 & Interface $\rightarrow$ \texttt{Partie} & \texttt{getJoueurCourant()} & Le tour suivant commence : retour à l'étape 1. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Deux variantes modifient ce déroulement. Un Pass visible pris en première carte compte pour deux : \texttt{cartesLignePiochees} passe directement à 2 et les étapes 9 et 10 n'ont pas lieu ; choisi en deuxième carte, il est refusé par \texttt{prendreCarteVisible}. Pendant le dernier tour, \texttt{passerAuJoueurSuivant} décompte aussi \texttt{toursRestants} ; quand il n'en reste plus, \texttt{calculerScoresFinaux} fait le décompte final (\cref{fig-seq-decompte}).
+
+\section{Diagrammes de séquence de conception}\label{sec-seq-conception}
+
+Les deux diagrammes suivants ouvrent la boîte noire du système : ils montrent les appels entre objets pour \enquote{Prendre une route}, l'action qui fait intervenir le plus de classes, et pour le décompte final. Chaque message reçu par un objet du jeu est une opération de sa classe ; l'interface, en gris, garde l'affichage.
+
+\needspace{0.8\textheight}
+\subsection{Prendre une route}
+L'interface transmet la route et les cartes choisies à la \texttt{Partie} (\cref{fig-seq-route}), qui contrôle d'abord sans rien modifier. Le \texttt{Plateau} donne les routes libres et celles du joueur, car un joueur ne peut pas prendre les deux voies d'une route double ; le \texttt{Joueur} vérifie que les cartes sont dans sa \texttt{Main}, qu'elles conviennent et qu'il lui reste assez de pions. Si la route est disponible et la prise possible, la \texttt{Partie} attribue la route au joueur, retire les pions et les cartes, défausse celles-ci une à une, ajoute les points et complète les cartes visibles s'il en manque. Elle déclenche si besoin le dernier tour (2 pions ou moins), puis passe au joueur suivant. Sinon, elle refuse l'action et le joueur fait un nouveau choix.
+
+\figdss{sequence_prendre_route.png}{Diagramme de séquence de conception : Prendre une route}{fig-seq-route}
+
+\needspace{0.8\textheight}
+\subsection{Décompte final}
+Le décompte a lieu à la fin du dernier tour, ou quand plus aucun joueur ne peut agir (\cref{fig-seq-decompte}). Pour chaque ticket mission de chaque joueur présent, la \texttt{Partie} demande au \texttt{Plateau} si les deux lieux sont reliés. Celui-ci construit un \texttt{Graphe} avec les seules routes du joueur, puis lui pose la question : la recherche d'un chemin reste ainsi écrite une seule fois, dans \texttt{Graphe}. Les points du ticket sont ajoutés s'il est réussi, retirés sinon. Le joueur qui possède le plus long trajet reçoit ensuite 10 points ; en cas d'égalité, chacun des joueurs concernés les reçoit. Un joueur parti garde les points qu'il avait. La partie passe enfin à l'état \texttt{TERMINEE}, et l'interface affiche le classement.
+
+\figdss{sequence_decompte_final.png}{Diagramme de séquence de conception : Décompte final}{fig-seq-decompte}
+
+\needspace{5\baselineskip}
+\section{Pourquoi ces opérations}
+
+Quelques choix d'opérations méritent d'être justifiés.
+\begin{itemize}
+  \item \textbf{Une action en plusieurs appels.} Piocher deux cartes demande deux appels, car la carte visible prise est remplacée avant le choix de la suivante ; \texttt{cartesLignePiochees} retient où en est l'action. De même, le joueur voit les tickets de \texttt{piocherTickets} avant que \texttt{validerTickets} reçoive ceux qu'il garde.
+  \item \textbf{Chaque contrôle dans la classe qui détient l'information.} \texttt{peutPrendre} appartient à \texttt{Joueur}, qui connaît sa main et ses pions ; \texttt{estLibre} et \texttt{points} à \texttt{Route} ; \texttt{sontRelies} et \texttt{plusLongChemin} au \texttt{Plateau}, qui connaît le réseau. La \texttt{Partie} enchaîne ces appels sans refaire les calculs.
+  \item \textbf{Le nombre de joueurs en paramètre.} \texttt{getRoutesLibres} le reçoit, car à 2 ou 3 joueurs une seule voie d'une route double peut être prise ; ainsi le \texttt{Plateau} n'a pas à connaître la liste des joueurs.
+  \item \textbf{Une pioche autonome.} L'appelant n'utilise que \texttt{piocher} ; le mélange de la défausse quand la pioche est vide reste privé à \texttt{Pioche}, si bien qu'aucun appelant ne peut l'oublier.
+  \item \textbf{Des données renvoyées plutôt qu'affichées.} \texttt{getClassement}, \texttt{getJoueurs} ou \texttt{getCartesVisibles} renvoient des listes que l'interface affiche à sa façon : le cœur du jeu se teste sans interface.
+\end{itemize}
+
+\section{Hôte, départs et choix des tickets}
+Trois situations propres au jeu en ligne se traduisent ainsi dans le diagramme :
+\begin{itemize}
+  \item \textbf{L'hôte.} L'association \texttt{hote} (0..1) désigne le joueur hôte, ou reste vide s'il ne joue pas ; s'il quitte la salle avant le lancement, \texttt{retirerHote} puis \texttt{transmettreRoleHote} le passent au premier arrivé.
+  \item \textbf{Le départ d'un joueur.} Avant le lancement, \texttt{retirerJoueur} libère sa place ; après, le joueur reste marqué par \texttt{aQuitte} : il garde ses routes et ses points, mais son tour est sauté et il ne peut plus gagner.
+  \item \textbf{Le choix des tickets.} Les joueurs choisissent leurs tickets de départ en même temps, chacun sur son appareil : les tickets proposés sont donc rattachés au \texttt{Joueur} (\texttt{ticketsProposes}, 0..3).
+\end{itemize}
+
+\section{Choix de conception orientée objet}
+\begin{itemize}
+  \item \textbf{Héritage.} \texttt{CarteLigne} et \texttt{TicketMission} héritent de la classe abstraite \texttt{Carte}, qui factorise leur identifiant et borne le type de \texttt{Pioche}. \texttt{Plateau} hérite de \texttt{Graphe}, qui porte le réseau, et y ajoute ce qui dépend des joueurs.
+  \item \textbf{Généricité.} Une seule classe \texttt{Pioche<T extends Carte>} sert pour les cartes Ligne et pour les tickets mission, car tirer, défausser et mélanger ne dépendent pas de la sorte de carte.
+  \item \textbf{Composition.} Une \texttt{Partie} possède son plateau, ses pioches et ses joueurs (jusqu'à 5, \{ordonné\} dans l'ordre du tour) ; un \texttt{Joueur} possède sa \texttt{Main}, et un \texttt{Graphe} ses lieux et ses routes.
+  \item \textbf{Encapsulation.} Les attributs sont privés, comme les méthodes qui font avancer la partie (joueur suivant, cartes visibles, décompte final, rôle d'hôte) : seule la \texttt{Partie} décide quand les appeler.
+  \item \textbf{Énumérations.} Les ensembles finis de valeurs sont des énumérations, que le compilateur contrôle ; \texttt{estUneLigne()} distingue les huit couleurs de ligne du \texttt{GRIS} des routes neutres.
+  \item \textbf{Règles et hasard maîtrisés.} Les nombres des règles sont des constantes de \texttt{Partie} et le barème des points une constante de \texttt{Route}, modifiables en un seul endroit ; la graine reçue par \texttt{Partie} fixe le mélange des pioches, pour rejouer une partie à l'identique.
+\end{itemize}

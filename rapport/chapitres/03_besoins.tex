@@ -1,0 +1,148 @@
+\chapter{Analyse des besoins}\label{ch-besoins}
+
+\section{Acteurs}
+
+Le système a deux acteurs, qui sont des rôles plutôt que des personnes distinctes. Le \textbf{joueur} participe à une partie depuis son propre appareil : il entre dans une salle avec le numéro de salle et un pseudo, puis joue ses tours. L'\textbf{hôte} crée la partie : il ouvre une salle, choisit le nombre de joueurs (de 2 à 5) et indique s'il joue lui-même. Un hôte n'étant pas forcément un joueur, le diagramme ne relie pas les deux acteurs par une généralisation ; lorsqu'il joue, la même personne tient les deux rôles et elle est enregistrée comme joueur dès la création de la partie.
+
+\section{Diagramme de cas d'utilisation}
+
+Le diagramme de cas d'utilisation (\cref{fig-cu}), validé avec l'enseignant le 10 décembre 2026, comprend sept cas. L'hôte crée la partie (\enquote{Créer une partie}). Un joueur entre dans une salle (\enquote{S'authentifier}, puis \enquote{Rejoindre une partie}) et joue ses tours (\enquote{Jouer son tour}), au cours desquels il choisit l'une des trois actions : \enquote{Piocher des cartes Ligne}, \enquote{Prendre une route} ou \enquote{Choisir des tickets mission}. Le déroulement de chaque cas est donné par son scénario (\cref{sec-scenarios}).
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.85\linewidth]{cas_utilisation.png}
+  \caption{Diagramme de cas d'utilisation}\label{fig-cu}
+\end{figure}
+
+Les trois actions d'un tour sont des cas spécialisés de \enquote{Jouer son tour} (généralisation : trait plein terminé par un triangle creux). Chacune reprend le déroulement général du tour (annonce, contrôle des pions restants, passage au joueur suivant) et n'en précise que l'action centrale.
+
+Les deux relations {\guillemotleft}include{\guillemotright} sont des inclusions obligatoires. \enquote{Jouer son tour} inclut \enquote{Rejoindre une partie}, car on ne joue que dans une partie rejointe ; \enquote{Rejoindre une partie} inclut \enquote{S'authentifier}, car on n'entre dans une salle qu'avec le bon numéro de salle et un pseudo libre. Il n'y a pas de compte utilisateur, mais l'entrée dans une salle protégée par son numéro est bien une authentification.
+
+\section{Scénarios}\label{sec-scenarios}
+
+Chaque cas d'utilisation est décrit par un scénario : acteur, préconditions, scénario nominal, puis scénarios alternatifs ou d'échec. Ceux de \enquote{S'authentifier} et de \enquote{Créer une partie} ont été validés avec l'enseignant le 14 décembre 2026. Les trois actions d'un tour sont décrites dans le scénario de \enquote{Jouer son tour} (étapes 3a, 3b et 3c), et les numéros des étapes sont repris dans les diagrammes du \cref{ch-dynamique}.
+
+\subsection{S'authentifier}\label{sec-sc-auth}
+\begin{description}[style=sameline,leftmargin=0pt,itemsep=0pt]
+  \item[Acteur principal :] Joueur.
+  \item[Préconditions :] Le jeu est ouvert, une partie a été créée par l'hôte avec un numéro de salle généré en mémoire, et le joueur n'a pas encore rejoint la partie.
+\end{description}
+
+\paragraph{Scénario nominal (numéro de salle valide).}
+\begin{enumerate}[label=\roman*.,itemsep=0pt]
+  \item Le joueur demande à rejoindre la partie.
+  \item Le système affiche deux champs : le numéro de salle et le pseudo du joueur.
+  \item Le joueur saisit le numéro de salle communiqué par l'hôte et son pseudo, puis valide.
+  \item Le système compare le numéro de salle saisi avec celui généré lors de la création de la partie.
+  \item Les deux numéros correspondent : le système valide l'accès, ajoute le joueur à la partie et affiche l'écran d'attente.
+\end{enumerate}
+
+\paragraph{Scénarios alternatifs et d'échec.}
+\begin{description}[style=sameline,leftmargin=1.5em,itemsep=2pt]
+  \item[Alternative A --- Numéro de salle incorrect :] À l'étape 4 ou 5, le numéro de salle saisi ne correspond pas à celui de la partie. Le système refuse l'accès, affiche un message d'erreur (\enquote{Numéro de salle incorrect}) et invite le joueur à réessayer.
+  \item[Alternative B --- Champ vide :] À l'étape 3, le joueur valide sans avoir rempli les deux champs. Le système bloque la soumission et demande de remplir le champ manquant.
+  \item[Alternative C --- Partie complète ou déjà démarrée :] À l'étape 4, le numéro de salle est bon mais la partie a déjà atteint le nombre de joueurs choisi par l'hôte (5 au maximum) ou a déjà commencé. Le système refuse l'authentification et informe le joueur.
+  \item[Alternative D --- Annulation :] Le joueur ferme ou annule la saisie. Il n'est pas ajouté à la partie et retourne à l'écran d'accueil.
+  \item[Alternative E --- Pseudo déjà pris :] À l'étape 4, le numéro de salle est bon mais le pseudo est déjà utilisé par un joueur de cette salle. Le système refuse et demande au joueur d'en choisir un autre.
+\end{description}
+
+\subsection{Créer une partie}\label{sec-sc-creer}
+\begin{description}[style=sameline,leftmargin=0pt,itemsep=0pt]
+  \item[Acteur principal :] Hôte.
+  \item[Préconditions :] Le jeu est ouvert sur l'écran d'accueil et aucune partie active n'a encore été créée par cet hôte.
+\end{description}
+
+\paragraph{Scénario nominal (création réussie).}
+\begin{enumerate}[label=\roman*.,itemsep=0pt]
+  \item L'hôte sélectionne l'option \enquote{Créer une partie}.
+  \item Le système demande à l'hôte le nombre de joueurs (jusqu'à 5 joueurs maximum) et lui propose d'indiquer s'il souhaite jouer (avec saisie d'un pseudo).
+  \item L'hôte renseigne ces informations et valide.
+  \item Si l'hôte souhaite jouer, le système soumet le pseudo saisi à la vérification d'authentification et de validité ; une fois validé, le système l'enregistre comme joueur de la partie.
+  \item Le système crée la partie en mémoire, génère automatiquement un numéro de salle aléatoire, différent de ceux des parties en cours, et initialise le matériel du jeu (plateau des arrêts et bâtiments des 3 campus, pioche et défausse de cartes Ligne, pioche de tickets mission Cours, TD, TP, ainsi que la réserve de pions des joueurs).
+  \item Le système affiche le numéro de salle généré et rend la partie accessible aux joueurs. Que l'hôte reste, joue ou quitte la partie, les joueurs peuvent rejoindre et continuer la partie jusqu'à sa fin normale.
+  \item Le système affiche à l'hôte les joueurs qui entrent dans la salle.
+  \item Quand le nombre de joueurs choisi (l'hôte compris s'il joue) est atteint, le système lance automatiquement la partie et fait la mise en place (voir \enquote{Rejoindre une partie}, étapes 6 à 8).
+\end{enumerate}
+
+\paragraph{Scénarios alternatifs et d'échec.}
+\begin{description}[style=sameline,leftmargin=1.5em,itemsep=2pt]
+  \item[Alternative A --- Nombre de joueurs invalide :] À l'étape 3, l'hôte saisit un nombre de joueurs inférieur à 2 ou supérieur à 5. Le système refuse la création, affiche un message d'erreur et demande de corriger.
+  \item[Alternative B --- Pseudo refusé ou manquant (si l'hôte veut jouer) :] À l'étape 4, le pseudo est vide ou jugé invalide ou indisponible par la vérification. Le système signale l'erreur et invite l'hôte à saisir un autre pseudo (ou à ne pas participer comme joueur).
+  \item[Alternative C --- Annulation avant création :] À l'étape 2 ou 3, l'hôte annule l'opération. Aucune partie n'est créée en mémoire et l'hôte retourne à l'écran d'accueil.
+  \item[Alternative D --- L'hôte quitte ou ne joue pas :] À l'étape 6 (ou plus tard), l'hôte ne participe pas ou se retire. La partie reste active en mémoire et les joueurs poursuivent la partie sans lui jusqu'à la fin de la partie. S'il se retire avant le lancement, le rôle d'hôte passe au premier joueur arrivé dans la salle, et la partie se lance quand même automatiquement quand le nombre de joueurs choisi est atteint (si l'hôte comptait parmi les joueurs, sa place se libère).
+  \item[Alternative E --- Salle incomplète :] À l'étape 8, tant que le nombre de joueurs choisi n'est pas atteint, la partie ne se lance pas et les joueurs présents attendent. Si un joueur quitte la salle avant le lancement, sa place se libère.
+\end{description}
+
+\subsection{Rejoindre une partie}\label{sec-sc-rejoindre}
+\begin{description}[style=sameline,leftmargin=0pt,itemsep=0pt]
+  \item[Acteur :] Joueur.
+  \item[Précondition :] L'hôte a créé une partie et a communiqué le numéro de salle au joueur.
+\end{description}
+
+\paragraph{Scénario nominal.}
+\begin{enumerate}[itemsep=0pt]
+  \item Le joueur demande à rejoindre une partie.
+  \item Le système lance l'authentification (cas inclus \enquote{S'authentifier}) : le joueur entre dans la salle avec le numéro de salle et son pseudo.
+  \item Le système attribue au joueur une couleur de pions.
+  \item Le système confirme au joueur qu'il a rejoint la partie.
+  \item Le joueur attend que la salle soit complète : la partie se lance automatiquement quand le nombre de joueurs choisi par l'hôte est atteint (voir \enquote{Créer une partie}, étape 8).
+  \item Au lancement, le système met en place la partie : chaque joueur (l'hôte compris s'il joue) reçoit 28 pions et 4 cartes Ligne, 5 cartes Ligne sont posées face visible, et le système propose 3 tickets mission à chaque joueur.
+  \item Le joueur garde au moins 2 de ses 3 tickets ; ceux qu'il rend vont sous la pioche de tickets. Sa main et ses tickets restent cachés aux autres joueurs ; les tickets sont révélés à la fin de la partie.
+  \item Quand tous les joueurs ont choisi leurs tickets, la partie commence : chacun joue à son tour, dans l'ordre d'arrivée dans la salle (l'hôte d'abord s'il joue).
+\end{enumerate}
+
+\paragraph{Scénarios alternatifs.}
+\begin{description}[style=sameline,leftmargin=1.5em,itemsep=2pt]
+  \item[2a.] Authentification échouée : le système refuse l'accès et affiche une erreur, comme décrit dans les alternatives de \enquote{S'authentifier}.
+  \item[5a.] Le joueur quitte la salle ou perd la connexion avant le lancement : le système le retire de la partie et libère sa place.
+  \item[7a.] Moins de 2 tickets gardés : le système refuse et demande au joueur d'en garder au moins 2.
+  \item[7b.] Un joueur quitte ou perd la connexion pendant le choix des tickets : la partie continue sans lui (voir \enquote{Jouer son tour}, alternative *a).
+\end{description}
+
+\subsection{Jouer son tour}\label{sec-sc-tour}
+\begin{description}[style=sameline,leftmargin=0pt,itemsep=0pt]
+  \item[Acteur :] Joueur.
+  \item[Précondition :] Le joueur a rejoint la partie (cas inclus \enquote{Rejoindre une partie}), la partie est en cours et c'est le tour du joueur.
+\end{description}
+
+\paragraph{Scénario nominal.}
+\begin{enumerate}[itemsep=0pt]
+  \item Le système annonce le début du tour.
+  \item Le joueur choisit une action : prendre une route, choisir des tickets mission ou piocher des cartes Ligne.
+  \item Le système exécute l'action choisie (voir ci-dessous les trois actions 3a, 3b et 3c).
+  \item Le système vérifie le nombre de pions restants du joueur.
+  \item Le système passe la main au joueur suivant, dans l'ordre d'arrivée dans la salle.
+\end{enumerate}
+
+\paragraph{Les trois actions (cas spécialisés de \enquote{Jouer son tour}).}
+
+\begin{description}[style=sameline,leftmargin=1.5em,itemsep=4pt]
+  \item[3a. Piocher des cartes Ligne.]
+  \begin{itemize}[itemsep=0pt]
+    \item Si la première carte prise est un Pass visible, cela compte pour 2 cartes et son action est terminée.
+    \item Sinon il prend 2 cartes, parmi les visibles ou dans la pioche. Il ne peut pas prendre un Pass visible comme deuxième carte ; un Pass tiré de la pioche compte comme une carte normale.
+    \item Chaque carte visible prise est remplacée par la carte du dessus de la pioche avant la prise de la suivante.
+    \item À tout moment, mise en place comprise, si 3 des 5 cartes visibles sont des Pass, le système les défausse toutes les 5 et en pose 5 nouvelles.
+    \item Si la pioche est vide, le système mélange la défausse pour en faire une nouvelle pioche. S'il ne reste plus aucune carte, le joueur ne peut pas choisir cette action.
+  \end{itemize}
+  \item[3b. Prendre une route.] Le joueur choisit une route et les cartes à jouer. Le système vérifie que la route est libre, que les cartes correspondent à sa couleur et à son nombre de cases, et que le joueur a assez de pions. Il place alors les pions du joueur sur la route et défausse les cartes jouées (elles quittent sa main et vont dans la défausse), puis ajoute les points de la route au score du joueur.
+  \begin{itemize}[itemsep=0pt]
+    \item Route grise (rails neutres et trajets à pied) : les cartes doivent être toutes de la même couleur, au choix du joueur.
+    \item Un Pass remplace une carte de n'importe quelle couleur.
+    \item Points selon la longueur de la route : 1 case = 1 point, 2 cases = 2, 3 = 4, 4 = 7, 5 = 10, 6 = 15.
+    \item Route double : un joueur ne peut pas prendre les deux voies. À 2 ou 3 joueurs, une seule des deux voies peut être prise.
+    \item Si la route est déjà prise, si les cartes ne conviennent pas ou si le joueur n'a pas assez de pions, le système refuse et le joueur choisit à nouveau.
+  \end{itemize}
+  \item[3c. Choisir des tickets mission.] Le système propose 3 tickets et le joueur en garde au moins 1. Les autres sont remis sous la pioche.
+  \begin{itemize}[itemsep=0pt]
+    \item S'il reste moins de 3 tickets dans la pioche, le système propose ceux qui restent (s'il n'en reste aucun, cette action est impossible).
+    \item Si le joueur ne garde aucun ticket, le système refuse et lui demande d'en garder au moins 1.
+  \end{itemize}
+\end{description}
+
+\paragraph{Scénarios alternatifs.}
+\begin{description}[style=sameline,leftmargin=1.5em,itemsep=2pt]
+  \item[2a.] Aucune action possible : le joueur ne peut ni piocher de cartes Ligne (pioche et défausse vides), ni prendre une route (aucune route libre qu'il puisse payer), ni piocher de tickets mission (pioche vide). Le système le lui indique et passe au joueur suivant. Si plus aucun joueur ne peut agir, la partie se termine : le système fait le même décompte final qu'en 4a et affiche le classement.
+  \item[4a.] Le joueur a 2 pions ou moins et le dernier tour n'est pas encore lancé : le système déclenche le dernier tour, que tous les joueurs jouent, lui compris. Ensuite, le système compte les tickets mission de chaque joueur (points ajoutés si le ticket est réussi, retirés sinon), donne 10 points au joueur qui a le plus long trajet continu (à chacun en cas d'égalité) et affiche le classement. En cas d'égalité de points, le joueur qui a réussi le plus de tickets gagne, puis celui qui a le plus long trajet.
+  \item[*a.] Un joueur quitte la partie ou perd la connexion (à tout moment, l'hôte compris) : la partie continue sans lui et il ne peut pas revenir. Ses routes restent prises et il garde ses points, mais il ne peut plus gagner : il apparaît comme \enquote{a quitté} au classement final. Le système saute son tour. S'il ne reste qu'un seul joueur, celui-ci gagne directement, sans décompte.
+\end{description}

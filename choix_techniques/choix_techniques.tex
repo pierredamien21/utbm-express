@@ -1,0 +1,440 @@
+% Choix techniques du code AP4B (A26) -- UTBM Express
+% Compiler depuis ce dossier, trois fois (renvois et nombre de pages) :
+%   pdflatex -aux-directory=build choix_techniques.tex
+% Schémas : images/Choix_techniques_schemas.drawio (à réexporter en PNG après toute modification).
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % titres et en-têtes : Latin Modern Sans
+\usepackage{tgtermes}  % texte : TeX Gyre Termes, comme le rapport
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage[margin=1.5cm,includeheadfoot,
+            headheight=14pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{verbatim}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage[french,nameinlink]{cleveref}
+\urlstyle{same}
+
+\graphicspath{{images/}{../rapport/images/}}
+
+\newcommand{\Version}{2}
+\newcommand{\DateDoc}{22 décembre 2026}
+
+% --- Couleurs et typographie : celles du rapport ---------------------------
+\definecolor{utbmfonce}{HTML}{065C8E}
+\definecolor{utbm}{HTML}{1278BE}
+\definecolor{grisdoc}{HTML}{5F6B73}
+\definecolor{utbmgris}{HTML}{585E6A}
+
+\hypersetup{colorlinks, linkcolor=utbmfonce, citecolor=utbmfonce, urlcolor=utbm,
+  pdftitle={UTBM Express -- Choix techniques du code},
+  pdfauthor={Étudiants de l'UE AP4B, UTBM},
+  pdfsubject={AP4B -- Programmation orientée objet, UTBM, automne 2026},
+  pdfkeywords={Java, Swing, MVC, JSON, réseau local, Maven, JUnit},
+  pdflang={fr-FR}}
+
+\frenchsetup{SmallCapsFigTabCaptions=false}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\refname}{Références}}
+\captionsetup{font=small,labelfont={bf,sf,color=utbmfonce},labelsep=endash}
+\captionsetup[table]{position=top,skip=6pt}
+\widowpenalty=10000
+\clubpenalty=10000
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{utbmfonce}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{utbmfonce}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{14pt plus 3pt minus 2pt}{6pt}
+\titlespacing*{\subsection}{0pt}{11pt plus 2pt minus 2pt}{5pt}
+\titlespacing*{\paragraph}{0pt}{7pt plus 2pt minus 1pt}{0.7em}
+
+% Extraits de code et de données : légende au-dessus, un filet en haut et en bas
+\floatstyle{plaintop}
+\newfloat{extrait}{H}{loe}
+\floatname{extrait}{Extrait}
+\captionsetup[extrait]{position=top,skip=4pt}
+\crefname{extrait}{extrait}{extraits}
+\newcommand{\filet}{{\color{utbm}\hrule height 0.6pt}}
+\newenvironment{code}{\filet\vspace{-3pt}\fontsize{9}{10.9}\selectfont\verbatim}{\endverbatim\vspace{-7pt}\filet}
+
+\newcommand{\cl}[1]{\texttt{#1}} % classe, opération, fichier
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\tete}[1]{\textbf{#1}}
+
+% En-tête et pied de page ; la première page porte le titre et n'a que le pied de page.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{utbmfonce}Choix techniques du code}
+\fancyhead[R]{\small\sffamily\color{grisdoc}UTBM Express -- Spécifications techniques}
+\fancyfoot[L]{\footnotesize\sffamily\color{grisdoc}UTBM -- AP4B -- Automne 2026}
+\fancyfoot[C]{\footnotesize\sffamily\color{grisdoc}Version \Version{} du \DateDoc}
+\fancyfoot[R]{\small\sffamily\color{utbmfonce}\thepage\,/\,\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{utbm}\hrule height\headrulewidth width\headwidth \vskip-\headrulewidth}}
+\fancypagestyle{premiere}{\fancyhead{}\renewcommand{\headrule}{}}
+
+\begin{document}
+\thispagestyle{premiere}
+
+% ============================================================== Titre
+\vspace*{-28pt}
+\noindent\begin{minipage}[c]{0.72\linewidth}\raggedright\sffamily
+  {\small\bfseries\color{utbm}\textls[60]{AP4B — SPÉCIFICATIONS TECHNIQUES}\par}\vspace{6pt}
+  {\fontsize{30}{34}\selectfont\bfseries\color{utbmfonce}UTBM Express\par}\vspace{5pt}
+  {\large Choix techniques du code : langage, outils et architecture MVC\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.25\linewidth}\raggedleft
+  \includegraphics[height=1.7cm]{logo_utbm.png}
+\end{minipage}
+
+\vspace{8pt}
+\noindent{\color{utbm}\rule{\linewidth}{1pt}}\par\vspace{3pt}
+\noindent{\small\sffamily\color{utbmgris}Ayaba Jolie ATTIOGBE, Koffi Peter AYISSOU, Mafor KENFACK DJIOGUE, Ruphine Serena MAGWA WABO, Moyinib Pierre Damien NADJAK\par}
+
+\vspace{8pt}
+La conclusion du rapport de conception~\cite{rapport} laisse quatre choix à arrêter avant la programmation : la bibliothèque d'interface graphique, la communication entre les appareils, les exceptions pour les actions refusées et les écouteurs pour les événements de l'interface. Ce document les arrête et les justifie. Il fixe aussi les outils, les données, les tests et l'ordre de travail jusqu'au rendu du 8 janvier 2027.
+
+Deux termes y ont un sens précis. Un \emph{poste} est l'appareil d'un joueur ; c'est ici un ordinateur, puisque l'interface est écrite avec Swing. Une partie \emph{en ligne} réunit des postes reliés au même réseau local, sans hébergement ni accès à Internet.
+
+% ============================================================== 1
+\section{Le langage : Java}
+
+Le code est écrit en Java. Le cours porte sur Java et UML, et le rapport annonce un exécutable \cl{.jar}. Le HTML n'est pas nécessaire : une interface web obligerait à écrire un deuxième langage (JavaScript) et à s'éloigner du cours. Trois règles évitent les écarts entre les cinq ordinateurs du groupe :
+\begin{itemize}[nosep]
+  \item \textbf{Le même JDK.} Tout le groupe installe le JDK~21 (Eclipse Temurin), une version maintenue à long terme~\cite{temurin}. Le code est compilé pour Java~17 : le \cl{.jar} fonctionne alors avec Java~17 ou plus récent.
+  \item \textbf{UTF-8 partout.} Le code indique ce codage à chaque lecture et écriture de texte. Avant Java~18, le codage par défaut est celui du système~\cite{jep400} : sous Windows, \enquote{Clémenceau} s'affiche mal.
+  \item \textbf{Une classe de lancement nommée \cl{Lanceur}.} Le nom habituel, \cl{Main}, est déjà celui de la main d'un joueur dans le diagramme de classes.
+\end{itemize}
+
+% ============================================================== 2
+\section{Les outils utilisés en plus de Java}
+
+Le \cref{tab-outils} retient un seul outil par besoin : les cinq ordinateurs ont ainsi la même configuration.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Outils retenus}\label{tab-outils}
+  \begin{tabularx}{\linewidth}{@{}L{3.35cm}L{3.75cm}Y@{}}
+    \toprule
+    \tete{Besoin} & \tete{Choix} & \tete{Pourquoi} \\
+    \midrule
+    Interface graphique & Swing et FlatLaf~3.8 & Swing est inclus dans le JDK ; FlatLaf le modernise sans autre dépendance, et ses fichiers natifs sont facultatifs~\cite{flatlaf,flatlafnatif}. \\
+    Jeu sur plusieurs postes & Sockets Java (TCP) sur le réseau local & Pas de serveur en ligne ni de comptes : un poste héberge la partie, les autres s'y connectent. \\
+    Messages et données & JSON avec Gson~2.15.0 & Envoyer les actions, et charger les 60 lieux, les 83 routes et les 30 tickets. Gson~\cite{gson} suffit ; Jackson compte trois modules~\cite{jackson}. \\
+    Construction du projet & Maven et son extension Shade~3.6.2 & Maven récupère les bibliothèques, lance les tests et produit le \cl{.jar}. Gradle conviendrait aussi, mais un seul outil suffit. \\
+    Tests & JUnit~5 (5.14.5) & Le rapport promet un cœur du jeu testé : les règles sont vérifiées à chaque construction~\cite{junit}. \\
+    Travail à cinq & Git et GitHub & Chacun travaille sur la branche de son lot (\cref{tab-lots}) ; la branche principale contient toujours un programme qui fonctionne. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================== 3
+\section{Interface graphique : Swing ou JavaFX ?}\label{sec-swing}
+
+Nous retenons Swing, habillé avec FlatLaf, pour le plateau de jeu et la livraison du \cl{.jar} (\cref{tab-swing}).
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Comparaison de Swing et de JavaFX}\label{tab-swing}
+  \begin{tabularx}{\linewidth}{@{}L{3cm}YY@{}}
+    \toprule
+    \tete{Critère} & \tete{Swing (retenu)} & \tete{JavaFX} \\
+    \midrule
+    Cours & Présenté en cours, avec le patron MVC~\cite{cours}. & Absent des supports de cours. \\
+    Plateau interactif & Dessin 2D précis avec \cl{Graphics2D} (\cl{paintComponent}) ; chaque voie possède une zone (\cl{Shape}), testée au clic. & Chaque lieu et chaque route est un objet graphique qui réagit nativement au clic et au survol. \\
+    Séparation MVC & Très propre : une classe par écran, des contrôleurs branchés par écouteurs d'événements. & Vue décrite en FXML et en CSS, contrôleurs dédiés. \\
+    Mise à jour du modèle vers la vue & Simple et explicite : le modèle ignore la vue ; le contrôleur transmet à celle-ci le nouvel état, et \cl{repaint()} la redessine. & Propriétés et liaisons intégrées (\emph{data binding}). \\
+    Apparence & Moderne avec FlatLaf (thème clair ou sombre) et anticrénelage sur le plateau. & Moderne d'origine, personnalisable en CSS. \\
+    Livraison du \cl{.jar} & Swing est dans le JDK ; FlatLaf (environ 800~Ko) est embarqué dans un \cl{.jar} \enquote{tout-en-un}. & Retirée du JDK depuis la version~11~\cite{jdk11} : il faut embarquer des binaires par système (Windows, Linux, macOS) et une classe \cl{Launcher}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+JavaFX gère mieux les objets cliquables. Swing l'emporte pourtant : il est au programme, et Java suffit pour lancer le jeu sur tout ordinateur. Reste à rendre le plateau cliquable (\cref{sec-plateau}).
+
+\subsection{Les écrans}\label{sec-ecrans}
+
+L'interface affiche quatre écrans tour à tour, dans la même fenêtre, selon l'état de la partie (\cl{EtatPartie}). Les messages d'erreur sont ceux des diagrammes de séquence système (\cref{tab-ecrans}).
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Écrans de l'interface}\label{tab-ecrans}
+  \begin{tabularx}{\linewidth}{@{}L{3.05cm}L{2.85cm}YL{4.9cm}@{}}
+    \toprule
+    \tete{Écran} & \tete{État de la partie} & \tete{Contenu} & \tete{Messages d'erreur} \\
+    \midrule
+    \cl{EcranAccueil} & Aucune partie & Créer une partie : nombre de joueurs, hôte joueur ou non, pseudo. Rejoindre une partie : numéro de salle, pseudo et, si besoin, adresse de l'hôte. & Nombre de joueurs invalide ; Pseudo refusé ou manquant ; Numéro de salle incorrect ; Partie complète ou déjà démarrée ; Pseudo déjà pris \\
+    \cl{EcranAttente} & \cl{CREEE} & Numéro de salle, adresse de l'hôte et joueurs arrivés. & --- \\
+    \cl{EcranPartie} & \cl{MISE\_EN\_PLACE} & Main du joueur, cartes visibles et choix des tickets de départ. & Garder au moins 2~tickets \\
+    & \cl{EN\_COURS}, \cl{DERNIER\_TOUR} & Plateau, pioche et cartes visibles, main et tickets du joueur, joueur courant, pions et score de chacun. & Pass visible interdit en 2\textsuperscript{e} carte ; Route refusée ; Garder au moins 1~ticket \\
+    \cl{EcranClassement} & \cl{TERMINEE} & Classement, scores et tickets révélés ; un joueur parti porte la mention \enquote{a~quitté}. & --- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Quand plusieurs joueurs partagent un seul poste, un message \enquote{Au tour de…} s'affiche entre deux tours : personne ne voit la main du joueur précédent.
+
+\subsection{Le plateau cliquable}\label{sec-plateau}
+
+L'image du plateau publiée dans le rapport (1~978~×~1~319 pixels) sert à la fois de fond et de repère. Les positions des 60 lieux sont exprimées dans ce repère, jamais en pixels de la fenêtre ; la vue applique ensuite une seule échelle, si bien que le plateau garde ses proportions quelle que soit la fenêtre.
+
+Chaque voie reçoit une zone cliquable : un rectangle de la largeur de la voie, posé le long du segment qui joint ses deux lieux (\cref{ext-plateau}). Le segment seul ne suffirait pas : il n'a pas de surface, et \cl{Line2D.contains} répond toujours faux~\cite{line2d}. Une route double donne deux zones, de part et d'autre du segment. Au clic, la position est ramenée dans le repère du plateau, puis comparée aux zones.
+
+\begin{extrait}
+  \caption{Zones cliquables du plateau (classe \cl{PanneauPlateau})}\label{ext-plateau}
+\begin{code}
+// En pixels de l'image : retrait au bord des lieux, demi-écart entre deux voies, largeur d'une voie
+static final double RETRAIT = 26, ECART = 12.3, LARGEUR = 21;
+
+/** Du repère du plateau (pixels de l'image) à celui de la fenêtre : une seule échelle. */
+private AffineTransform versFenetre() {
+    double l = fond.getWidth(), h = fond.getHeight();
+    double e = Math.min(getWidth() / l, getHeight() / h);
+    AffineTransform t = new AffineTransform();
+    t.translate((getWidth() - l * e) / 2, (getHeight() - h * e) / 2);
+    t.scale(e, e);
+    return t;
+}
+
+/** Zone cliquable d'une voie de a vers b ; cote : 0, ou -1 et 1 pour une route double. */
+static Shape zone(Point2D a, Point2D b, int cote) {
+    AffineTransform t = AffineTransform.getTranslateInstance(a.getX(), a.getY());
+    t.rotate(b.getX() - a.getX(), b.getY() - a.getY());  // l'axe des x suit la voie
+    return t.createTransformedShape(new Rectangle2D.Double(
+            RETRAIT, cote * ECART - LARGEUR / 2, a.distance(b) - 2 * RETRAIT, LARGEUR));
+}
+
+/** Route touchée par un clic, ou null. */
+Route routeSous(Point clic) throws NoninvertibleTransformException {
+    Point2D p = versFenetre().inverseTransform(clic, null);
+    for (Map.Entry<Route, Shape> z : zones.entrySet())
+        if (z.getValue().contains(p)) return z.getKey();
+    return null;
+}
+\end{code}
+\end{extrait}
+
+Le dessin suit le même principe : \cl{paintComponent} applique \cl{g2.transform(versFenetre())}, dessine l'image, puis remplit les voies prises avec la couleur de leur propriétaire. La méthode \cl{setTransform} est à éviter ici, car elle efface la transformation déjà posée par Swing~\cite{graphics2d}. La voie survolée est mise en évidence, pour que le joueur sache laquelle il va choisir là où deux voies se touchent.
+
+Ce calcul a été essayé sur l'image du rapport. Les 99 zones calculées recouvrent les voies dessinées (\cref{fig-zones}), et un clic au milieu de chacune désigne la bonne voie, dans trois tailles de fenêtre.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\linewidth]{zones_cliquables.png}
+  \caption{Zones cliquables calculées (contours roses) sur un extrait du plateau}\label{fig-zones}
+\end{figure}
+
+% ============================================================== 4
+\section{Le patron MVC (Modèle – Vue – Contrôleur)}\label{sec-mvc}
+
+Le code est séparé en trois couches (\cref{tab-mvc}). Cela correspond à ce que dit déjà le rapport : l'interface transmet les choix du joueur aux opérations publiques de \cl{Partie}.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Les trois couches}\label{tab-mvc}
+  \begin{tabularx}{\linewidth}{@{}L{2.1cm}L{6.6cm}Y@{}}
+    \toprule
+    \tete{Couche} & \tete{Rôle} & \tete{Dans UTBM Express} \\
+    \midrule
+    Modèle & Les règles du jeu. Il ne connaît ni les boutons ni l'écran. & \cl{Partie}, \cl{Plateau}, \cl{Joueur}, \cl{Main}, \cl{Pioche}, cartes, etc. (le diagramme de classes). \\
+    Vue & Ce que l'utilisateur voit (fenêtres et panneaux Swing). & Les quatre écrans et \cl{PanneauPlateau}, le \cl{JPanel} du plateau. \\
+    Contrôleur & Reçoit les clics de la vue, transmet l'action au modèle, puis demande à la vue de se mettre à jour. & \cl{ControleurAccueil} crée ou rejoint une partie ; \cl{ControleurPartie} la suit jusqu'au classement : un clic sur une route, par exemple, appelle \cl{prendreRoute}. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Les mêmes contrôleurs sur un poste ou en réseau.} Le contrôleur n'appelle pas \cl{Partie} directement : il passe par une interface Java, \cl{ActionsJoueur}, qui liste ce qu'un joueur peut faire. Elle a deux réalisations. \cl{ActionsLocales} appelle \cl{Partie} sur le même poste ; \cl{ActionsDistantes} envoie l'action au poste de l'hôte. Passer au réseau ne change donc ni les écrans, ni les contrôleurs, ni les règles.
+
+\paragraph{Les actions refusées.} \cl{Partie} contrôle une action avant de modifier quoi que ce soit. Si l'action est impossible, elle lance \cl{ActionRefuseeException}, qui porte la raison du refus ; le joueur lit le message et choisit à nouveau. C'est une exception contrôlée : le compilateur oblige à la traiter.
+
+\paragraph{Les écouteurs.} Ceux de Swing (\cl{ActionListener}, \cl{MouseListener}) transmettent les clics de la vue au contrôleur. \cl{EcouteurPartie} sert au chemin inverse : le contrôleur y reçoit le nouvel état de la partie, ou le refus de l'action. Cet état est un \cl{EtatVisible}, c'est-à-dire seulement ce que le joueur a le droit de voir : le plateau, les cartes visibles, les scores et les pions de tous, mais uniquement sa propre main et ses propres tickets. La vue n'affiche que cet objet.
+
+\paragraph{Vue d'ensemble.} La \cref{fig-mvc} place ces classes dans les paquetages du rapport. Le modèle n'importe toujours aucun autre paquetage. Les classes ajoutées ici (interfaces, état visible, exception, écrans, contrôleurs et réseau) entreront dans les diagrammes de classes et de paquetages lors de la mise à jour du rapport. \cl{Lanceur} et le chargement des données (\cref{sec-donnees}), utilisés au démarrage seulement, ne sont pas représentés.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\linewidth]{architecture_mvc.png}
+  \caption{Les couches MVC dans les paquetages du rapport}\label{fig-mvc}
+\end{figure}
+
+% ============================================================== 5
+\section{Le jeu sur plusieurs postes}\label{sec-reseau}
+
+Le jeu en réseau est un objectif du projet, puisque le rapport prévoit un appareil par joueur, avec une main et des tickets privés. Il est programmé en dernier et reste simple : pas de compte utilisateur, un numéro de salle généré par le système, un pseudo choisi par le joueur, et des postes reliés au même réseau local.
+
+Le poste qui héberge la partie garde le modèle et applique les règles. Chaque poste a sa vue et son contrôleur : il envoie les actions de son joueur à l'hôte et affiche ce que l'hôte renvoie. L'hôte vérifie chaque action, et d'abord que c'est bien le tour de l'expéditeur ; seuls les tickets de départ sont choisis par tous en même temps. Il n'envoie jamais à un joueur la main ni les tickets d'un autre.
+
+\paragraph{Connexion.} Le joueur saisit seulement le numéro de salle et son pseudo, comme dans les scénarios du rapport. Son poste demande par diffusion, à tout le réseau local, qui héberge cette salle ; l'hôte répond, la connexion s'ouvre à son adresse et le pseudo est vérifié. Sans réponse, le joueur contrôle le numéro ou saisit l'adresse affichée sur l'écran de l'hôte.
+
+\paragraph{Messages.} Un message est un objet JSON écrit sur une seule ligne. Une action porte le nom de l'opération correspondante de \cl{ActionsJoueur} et ne contient que des identifiants, à partir desquels l'hôte retrouve les objets. L'hôte répond par un nouvel état ou par un refus. Un message illisible ou un identifiant inconnu est refusé comme une action impossible.
+
+\paragraph{Thread réseau et interface Swing.} Les messages reçus du réseau ne doivent jamais modifier l'interface directement : les composants Swing ne s'utilisent que dans le thread de l'interface~\cite{swing}, et un thread de réseau qui les touche provoque des bugs aléatoires. Trois règles suffisent :
+\begin{itemize}[nosep]
+  \item lire et écrire sur le réseau hors du thread de l'interface, car une attente bloquerait la fenêtre ;
+  \item traiter chaque message reçu dans \cl{SwingUtilities.invokeLater(...)}, sur tous les postes ;
+  \item chez l'hôte, y placer aussi l'appel à \cl{Partie} : un seul thread modifie alors la partie, et deux actions reçues en même temps sont traitées l'une après l'autre.
+\end{itemize}
+
+\paragraph{Départ d'un joueur ou de l'hôte.} La fin d'une connexion, volontaire ou non, appelle \cl{retirerJoueur} : la partie continue sans ce joueur, qui ne peut pas revenir. L'hôte peut lui aussi quitter la partie, mais son programme doit rester ouvert, car il contient le modèle ; le rapport mis à jour le signalera.
+
+\paragraph{Un échange complet.} La \cref{fig-reseau} suit une route prise depuis un autre poste que celui de l'hôte. L'action part en JSON ; l'hôte la vérifie, puis envoie à chaque joueur son nouvel état ou, en cas de refus, la raison au seul expéditeur.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{sequence_reseau.png}
+  \caption{Une route prise depuis un autre poste que celui de l'hôte}\label{fig-reseau}
+\end{figure}
+
+\paragraph{À prévoir avant une partie à plusieurs postes.}
+\begin{itemize}[nosep]
+  \item \textbf{Pare-feu.} À la première partie en réseau, Windows demande s'il faut autoriser le programme. Il faut accepter avec un compte administrateur, car un refus crée des règles de blocage~\cite{parefeu}.
+  \item \textbf{Réseau Wi-Fi.} Certains réseaux empêchent les appareils de communiquer entre eux~\cite{isolation}. Celui de la démonstration est donc essayé à l'avance.
+  \item \textbf{Version.} Tous les postes utilisent le même \cl{.jar}.
+  \item \textbf{Un seul ordinateur.} Plusieurs fenêtres du jeu, reliées par l'adresse \cl{localhost}, suffisent pour développer, pour filmer la vidéo et comme solution de secours.
+\end{itemize}
+
+% ============================================================== 6
+\section{Les données du jeu}\label{sec-donnees}
+
+Les données sont des fichiers JSON, rangés avec les sources et embarqués dans le \cl{.jar} (\cref{tab-donnees}). Une position ou un ticket se corrige ainsi sans toucher au code. Une voie est un objet \cl{Route} (\cref{ext-donnees}) : une route double en compte deux, car deux joueurs différents peuvent les prendre à 4 ou 5 joueurs.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Fichiers de données}\label{tab-donnees}
+  \begin{tabularx}{\linewidth}{@{}L{2.7cm}Y@{}}
+    \toprule
+    \tete{Fichier} & \tete{Contenu} \\
+    \midrule
+    \cl{lieux.json} & Les 60 lieux (40 arrêts et 20 bâtiments), avec leur position sur l'image du plateau. \\
+    \cl{routes.json} & Les 99 voies des 83 routes, dont 16 sont doubles : 15 du type \enquote{Double} et la route neutre entre Rabin et Dubail. \\
+    \cl{tickets.json} & Les 30 tickets mission. \\
+    \cl{cartes.json} & Le nombre de cartes Ligne : 8 par couleur et 8 Pass, comme dans les simulations du rapport. Il s'ajuste ici, après de vraies parties. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{extrait}
+  \caption{Un lieu, une voie et un ticket}\label{ext-donnees}
+\begin{code}
+{"id": "batiment-a", "nom": "Bâtiment A", "site": "BELFORT",
+ "role": "Salles de cours, amphi A101, bibliothèque", "x": 406, "y": 596}
+
+{"idRoute": 25, "depart": "clemenceau", "arrivee": "rabin", "couleur": "OPTYMO_2",
+ "longueur": 1, "aPied": false, "cote": -1}
+
+{"idCarte": 4, "type": "TD", "depart": "clemenceau", "arrivee": "batiment-a",
+ "salleDeCours": "Salles de cours", "points": 5}
+\end{code}
+\end{extrait}
+
+La classe \cl{ChargeurDonnees}, seule dans un petit paquetage \cl{donnees} qui dépend de \cl{modele}, lit ces fichiers avec Gson et crée le \cl{Plateau}, les tickets et les cartes. Les champs \cl{x}, \cl{y} et \cl{cote} sont remis à la vue : le modèle continue d'ignorer l'écran. La lecture passe par \cl{getResourceAsStream}~\cite{ressource}, car un fichier embarqué dans le \cl{.jar} n'existe pas sur le disque.
+
+% ============================================================== 7
+\section{Livraison et tests}\label{sec-tests}
+
+L'extension Shade réunit le code, les données et les bibliothèques dans un seul \cl{.jar} et y inscrit la classe à lancer~\cite{shade} ; FlatLaf et Gson, sous licence Apache~2.0, peuvent y être inclus. Ce \cl{.jar} \enquote{tout-en-un} est produit dès le premier jour, puis essayé à chaque étape sur un autre ordinateur, où seul Java est installé.
+
+Les tests JUnit~5 vérifient les règles sans interface (\cref{tab-tests}). La graine reçue par \cl{Partie} fixe le mélange des cartes : une partie de test se rejoue à l'identique.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Ce que les tests vérifient}\label{tab-tests}
+  \begin{tabularx}{\linewidth}{@{}L{2.7cm}Y@{}}
+    \toprule
+    \tete{Domaine} & \tete{Vérifications} \\
+    \midrule
+    Données & 60 lieux, 83 routes, 99 voies, 141 cases et 30 tickets ; chaque ticket vaut la longueur du plus court trajet entre ses deux lieux. \\
+    Mise en place & 28 pions, 4 cartes Ligne et 3 tickets par joueur, dont au moins 2 gardés ; 5 cartes visibles. \\
+    Cartes Ligne & Carte visible remplacée avant la suivante ; Pass visible compté pour deux cartes, refusé en deuxième ; trois Pass visibles : les cinq cartes changent ; pioche vide : la défausse est mélangée. \\
+    Routes & Paiement en couleur, sur une route grise et avec des Pass ; barème 1, 2, 4, 7, 10, 15 ; route double selon le nombre de joueurs, jamais les deux voies au même joueur ; après un refus, rien n'a changé. \\
+    Tickets mission & Au moins 1 gardé en cours de partie, les autres sous la pioche ; moins de 3 tickets restants. \\
+    Fin de partie & Dernier tour à 2 pions ou moins ; tickets ajoutés ou retirés ; 10 points à chaque joueur à égalité pour le plus long trajet ; départage des égalités. \\
+    Cas particuliers & Joueur parti : tour sauté, routes conservées ; dernier joueur restant vainqueur ; aucune action possible : tour passé, puis décompte final. \\
+    Réseau & Même résultat que sur un seul poste ; action hors de son tour refusée ; main d'un joueur jamais envoyée à un autre. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================== 8
+\section{Ordre de travail}\label{sec-ordre}
+
+Le travail avance en trois étapes, chacune donnant un programme qui fonctionne :
+\begin{enumerate}[nosep]
+  \item le modèle en Java, avec des tests JUnit~5, sans interface ni réseau : un jeu jouable en console ;
+  \item l'interface Swing en local, branchée sur le modèle : un jeu complet sur un seul poste, livrable en \cl{.jar} ;
+  \item le réseau local, sans modifier les écrans ni les règles.
+\end{enumerate}
+Ainsi, même si le réseau prend du retard, il reste un jeu qui fonctionne et que l'on peut démontrer. La décision est prise le 3 janvier (\cref{tab-dates}) : si le réseau n'est pas prêt, le paquetage \cl{enligne} et le choix \enquote{Rejoindre une partie} sont retirés, et le rapport est corrigé, ce que le sujet permet~\cite{sujet}.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Calendrier}\label{tab-dates}
+  \begin{tabularx}{\linewidth}{@{}L{2.7cm}Y@{}}
+    \toprule
+    \tete{Date} & \tete{Résultat attendu} \\
+    \midrule
+    24 décembre & Dépôt GitHub et projet Maven communs ; premier \cl{.jar} lancé sur un autre ordinateur ; premier message échangé entre deux postes. \\
+    30 décembre & Modèle complet et testé, jouable en console. \\
+    3 janvier & Interface complète sur un seul poste ; décision de livrer ou non le réseau. \\
+    6 janvier & Code figé ; \cl{.jar} final essayé sur un autre ordinateur. \\
+    7 janvier & Vidéo de démonstration (environ 5 minutes) et rapport mis à jour. \\
+    8 janvier & Rendu avant minuit : rapport, code et \cl{.jar}, vidéo. \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le code est partagé en cinq lots, un par membre et par branche, chacun avec ses tests (\cref{tab-lots}). Ils avancent en parallèle, car les opérations de \cl{Partie} et les interfaces de la \cref{fig-mvc} sont fixées : les écrans, par exemple, se développent d'abord avec un \cl{EtatVisible} rempli à la main.
+
+\begin{table}[H]
+  \centering\small\renewcommand{\arraystretch}{1.12}
+  \caption{Les cinq lots}\label{tab-lots}
+  \begin{tabularx}{\linewidth}{@{}L{5.4cm}Y@{}}
+    \toprule
+    \tete{Lot} & \tete{Contenu} \\
+    \midrule
+    1. Plateau et joueurs & \cl{Graphe}, \cl{Plateau}, \cl{Route}, \cl{Lieu}, \cl{Joueur}, \cl{Main} et les énumérations \\
+    2. Cartes et partie & \cl{Carte}, \cl{CarteLigne}, \cl{TicketMission}, \cl{Pioche}, \cl{Partie}, \cl{ActionRefuseeException} \\
+    3. Données et plateau cliquable & Les quatre fichiers JSON, \cl{ChargeurDonnees}, \cl{PanneauPlateau} \\
+    4. Écrans et contrôleurs & Les quatre écrans, \cl{ControleurAccueil}, \cl{ControleurPartie}, \cl{Lanceur} \\
+    5. Échanges, réseau et livraison & \cl{ActionsJoueur}, \cl{EcouteurPartie}, \cl{EtatVisible} et \cl{ActionsLocales}, puis \cl{Hote} et \cl{ActionsDistantes} ; \cl{pom.xml} et \cl{.jar} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% ============================================================== Références
+\begin{thebibliography}{99}\small\raggedright\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
+  \bibitem{rapport} \textsc{Attiogbe}, Ayaba Jolie, \textsc{Ayissou}, Koffi Peter, \textsc{Kenfack Djiogue}, Mafor, \textsc{Magwa Wabo}, Ruphine Serena et \textsc{Nadjak}, Moyinib Pierre Damien. \emph{UTBM Express : rapport de conception}. Version~1.1. UTBM, UE AP4B, 22~décembre~2026.
+  \bibitem{temurin} \textsc{Eclipse Adoptium}. \emph{Temurin: Support} [en ligne]. \url{https://adoptium.net/support}
+  \bibitem{jep400} \textsc{OpenJDK}. \emph{JEP 400: UTF-8 by Default} [en ligne]. \url{https://openjdk.org/jeps/400}
+  \bibitem{flatlaf} \textsc{FormDev}. \emph{FlatLaf: Flat Look and Feel} [en ligne]. \url{https://www.formdev.com/flatlaf/}
+  \bibitem{flatlafnatif} \textsc{FormDev}. \emph{FlatLaf: Native Libraries} [en ligne]. \url{https://www.formdev.com/flatlaf/native-libraries/}
+  \bibitem{gson} \textsc{Google}. \emph{Gson} [en ligne]. \url{https://github.com/google/gson}
+  \bibitem{jackson} \textsc{FasterXML}. \emph{jackson-databind} [en ligne]. \url{https://github.com/FasterXML/jackson-databind}
+  \bibitem{junit} \textsc{JUnit Team}. \emph{JUnit User Guide 5.14.5} [en ligne]. \url{https://docs.junit.org/5.14.5/overview.html}
+  \bibitem{cours} \textsc{UTBM}. \emph{Supports de cours AP4B} : Package ; Listeners et Exceptions ; Threads et Generics. Automne 2026.
+  \bibitem{jdk11} \textsc{Oracle}. \emph{JDK 11 Migration Guide} [en ligne].\newline \url{https://docs.oracle.com/en/java/javase/11/migrate/index.html}
+  \bibitem{line2d} \textsc{Oracle}. \emph{Java SE 21 API: Class Line2D} [en ligne].\newline \url{https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/geom/Line2D.html}
+  \bibitem{graphics2d} \textsc{Oracle}. \emph{Java SE 21 API: Class Graphics2D} [en ligne].\newline \url{https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/Graphics2D.html}
+  \bibitem{swing} \textsc{Oracle}. \emph{Java SE 21 API: Package javax.swing, Swing's Threading Policy} [en ligne].\newline \url{https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/package-summary.html}
+  \bibitem{parefeu} \textsc{Microsoft}. \emph{Windows Firewall rules} [en ligne].\newline \url{https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/rules}
+  \bibitem{isolation} \textsc{Cisco Meraki}. \emph{Wireless Client Isolation} [en ligne].\newline \url{https://documentation.meraki.com/Wireless/Operate_and_Maintain/How_Tos/Firewall_and_Traffic_Shaping/Wireless_Client_Isolation}
+  \bibitem{ressource} \textsc{Oracle}. \emph{Java SE 21 API: Class Class, getResourceAsStream} [en ligne].\newline \url{https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html}
+  \bibitem{shade} \textsc{Apache Maven}. \emph{Shade Plugin: Executable JAR} [en ligne].\newline \url{https://maven.apache.org/plugins/maven-shade-plugin/examples/executable-jar.html}
+  \bibitem{sujet} \textsc{UTBM}. \emph{Sujet du projet AP4B}. Automne 2026.
+\end{thebibliography}
+\noindent{\small Les pages en ligne ont été consultées le 22 décembre 2026.\par}
+
+\end{document}

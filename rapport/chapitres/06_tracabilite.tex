@@ -1,0 +1,33 @@
+\chapter{Traçabilité}\label{ch-tracabilite}
+
+Le \cref{tab-tracabilite} relie chaque cas d'utilisation à ses diagrammes et aux classes qui le réalisent : il montre que chaque besoin est couvert. Les trois actions d'un tour sont résumées dans l'activité de \enquote{Jouer son tour}. S'y ajoutent les séquences de conception (\cref{fig-seq-route,fig-seq-decompte}) et les états d'une partie (\cref{fig-etats}).
+
+\begin{table}[!htbp]
+  \centering\small
+  \caption{Des cas d'utilisation aux classes}\label{tab-tracabilite}
+  \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm} c c >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    \textbf{Cas d'utilisation} & \textbf{DSS} & \textbf{Activité} & \textbf{Classes et opérations principales} \\
+    \midrule
+    S'authentifier & fig.~\ref{fig-dss-auth} & fig.~\ref{fig-act-auth} & \texttt{Partie} : \texttt{verifierNumeroSalle}, \texttt{verifierPseudo}, \texttt{ajouterJoueur} \\
+    Créer une partie & fig.~\ref{fig-dss-creer} & fig.~\ref{fig-act-creer} & \texttt{Partie} : constructeur, \texttt{initialiserPartie}, \texttt{verifierPseudo}, \texttt{ajouterJoueur}, \texttt{genererNumeroSalle}, \texttt{demarrer}, \texttt{retirerHote}, \texttt{transmettreRoleHote}, \texttt{hote} \\
+    Rejoindre une partie & fig.~\ref{fig-dss-rejoindre} & fig.~\ref{fig-act-rejoindre} & \texttt{Partie} : \texttt{retirerJoueur}, \texttt{demarrer}, \texttt{choisirTicketsDeDepart} ; \texttt{Joueur} : \texttt{getCouleurPions}, \texttt{proposerTickets}, \texttt{garderTickets} ; \texttt{Pioche<TicketMission>} : \texttt{remettreDessous} \\
+    Jouer son tour & fig.~\ref{fig-dss-tour} & fig.~\ref{fig-act-tour} & \texttt{Partie} : \texttt{getJoueurCourant}, \texttt{peutAgir}, \texttt{passerAuJoueurSuivant}, \texttt{retirerJoueur}, \texttt{calculerScoresFinaux}, \texttt{getClassement}, \texttt{toursRestants} ; \texttt{Plateau} : \texttt{sontRelies}, \texttt{plusLongChemin} ; \texttt{Joueur} : \texttt{getPions}, \texttt{ajouterTicketReussi}, \texttt{marquerPlusLongTrajet}, \texttt{quitter}, \texttt{aQuitte} \\
+    Piocher des cartes Ligne & fig.~\ref{fig-dss-piocher} & fig.~\ref{fig-act-tour} & \texttt{Partie} : \texttt{prendreCarteVisible}, \texttt{prendreCarteCachee}, \texttt{completerCartesVisibles} ; \texttt{Pioche<CarteLigne>} : \texttt{piocher}, \texttt{estVide} ; \texttt{CarteLigne} : \texttt{estUnPass} ; \texttt{Main} : \texttt{ajouterCarteLigne} \\
+    Prendre une route & fig.~\ref{fig-dss-route} & fig.~\ref{fig-act-tour} & \texttt{Partie} : \texttt{prendreRoute}, \texttt{completerCartesVisibles} ; \texttt{Plateau} : \texttt{getRoutesLibres}, \texttt{getRoutesDe} ; \texttt{Joueur} : \texttt{peutPrendre}, \texttt{retirerPions}, \texttt{ajouterPoints}, \texttt{getScore} ; \texttt{Route} : \texttt{estLibre}, \texttt{attribuer}, \texttt{points} ; \texttt{Main} : \texttt{retirerCartesLigne} ; \texttt{Pioche<CarteLigne>} : \texttt{defausser} \\
+    Choisir des tickets mission & fig.~\ref{fig-dss-tickets} & fig.~\ref{fig-act-tour} & \texttt{Partie} : \texttt{piocherTickets}, \texttt{validerTickets} ; \texttt{Joueur} : \texttt{proposerTickets}, \texttt{garderTickets} ; \texttt{Pioche<TicketMission>} : \texttt{piocher}, \texttt{remettreDessous} ; \texttt{Main} : \texttt{ajouterTicket} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Chaque message traité par le système dans les diagrammes de séquence système correspond à une opération, un attribut ou une association du diagramme de classes ; les messages d'affichage relèvent de l'interface graphique. Quelques messages sont réalisés par une opération d'un autre nom :
+\begin{itemize}[nosep]
+  \item \texttt{verifierNombreJoueurs} : \texttt{initialiserPartie} ;
+  \item \texttt{enregistrerJoueur} et \texttt{attribuerCouleurPions} : \texttt{ajouterJoueur} ;
+  \item \texttt{lancerPartie}, \texttt{mettreEnPlace} et \texttt{commencerPartie} : \texttt{demarrer}, puis l'état \texttt{EN\_COURS} ;
+  \item \texttt{remplacerCarteVisible} et \texttt{renouvelerCartesVisibles} : \texttt{completerCartesVisibles} ;
+  \item \texttt{verifierTickets} : \texttt{choisirTicketsDeDepart} et \texttt{validerTickets} ;
+  \item \texttt{melangerDefausse} : \texttt{remelangerDefausse} ; \texttt{signalerAucuneAction} : \texttt{peutAgir} ;
+  \item \texttt{verifierRouteLibre}, \texttt{verifierCartes} et \texttt{verifierPions} : \texttt{getRoutesLibres}, \texttt{estLibre} et \texttt{peutPrendre} ;
+  \item \texttt{declencherDernierTour}, \texttt{faireDecompteFinal} et \texttt{declarerVainqueur} : l'état \texttt{DERNIER\_TOUR} avec \texttt{toursRestants}, puis \texttt{calculerScoresFinaux} ; \texttt{retirerJoueur} termine la partie quand il ne reste qu'un joueur.
+\end{itemize}

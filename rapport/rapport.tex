@@ -1,0 +1,227 @@
+% Rapport de conception AP4B (A26) -- UTBM Express
+% Compiler depuis ce dossier, deux fois (la 2e passe met à jour sommaire, renvois et nombre de pages) :
+%   pdflatex -aux-directory=build rapport.tex
+% Les diagrammes sont lus dans ../uml : ne pas les copier ici.
+% Le sujet impose le nom de fichier Rapport_AP4B_NomEquipe.pdf ; le groupe n'a pas encore de nom d'équipe.
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}   % titres et en-têtes : Latin Modern Sans
+\usepackage{tgtermes}  % texte : TeX Gyre Termes, police libre dessinée d'après Times
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage[margin=1.5cm,includeheadfoot,
+            headheight=14pt,headsep=14pt,footskip=30pt]{geometry}
+\usepackage{microtype}
+\setlength{\emergencystretch}{1.5em} % noms de méthodes en police fixe : évite qu'ils débordent dans la marge
+\usepackage{graphicx}
+\usepackage{afterpage}
+\usepackage{float}     % placement [H] : le diagramme reste sous son texte
+\usepackage{needspace} % sous-partie + diagramme : commencer sur une page assez vide
+\usepackage{pdfpages}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{multicol}  % table des matières sur deux colonnes
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{hyperref}
+\usepackage[french,nameinlink]{cleveref}
+
+\graphicspath{{images/}{../uml/1_cas_utilisation/}{../uml/2_sequences_systeme/}{../uml/3_classes/}{../uml/4_activites/}{../uml/5_etats_transitions/}{../uml/6_sequences_conception/}{../uml/7_paquetages/}}
+
+% --- À remplir -------------------------------------------------------------
+% Un membre par ligne (Prénom NOM), par ordre alphabétique des noms.
+\newcommand{\Membres}{Ayaba Jolie ATTIOGBE\\ Koffi Peter AYISSOU\\ Mafor KENFACK DJIOGUE\\ Ruphine Serena MAGWA WABO\\ Moyinib Pierre Damien NADJAK}
+\newcommand{\Version}{2}
+\newcommand{\DateRendu}{8 janvier 2027}
+% Consigne de rédaction, en rouge : il ne doit plus en rester au rendu.
+\newcommand{\afaire}[1]{\textcolor{red!70!black}{[\textbf{À faire :} #1]}}
+
+% --- Couleurs : celles du site officiel utbm.fr (pas de charte publique) --
+\definecolor{utbmfonce}{HTML}{065C8E}
+\definecolor{utbm}{HTML}{1278BE}
+\definecolor{grisdoc}{HTML}{5F6B73}
+\definecolor{utbmgris}{HTML}{585E6A} % gris du logo
+
+\hypersetup{colorlinks, linkcolor=utbmfonce, citecolor=utbmfonce, urlcolor=utbm,
+  pdftitle={UTBM Express -- Rapport de conception},
+  pdfauthor={Étudiants de l'UE AP4B, UTBM},
+  pdfsubject={AP4B -- Programmation orientée objet, UTBM, automne 2026},
+  pdfkeywords={UML, conception orientée objet, Java, Aventuriers du Rail},
+  pdflang={fr-FR}}
+
+% --- Typographie -----------------------------------------------------------
+\frenchsetup{SmallCapsFigTabCaptions=false}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}\renewcommand{\listtablename}{Liste des tableaux}}
+\captionsetup{font=small,labelfont={bf,sf,color=utbmfonce},labelsep=endash}
+\captionsetup[table]{position=top,skip=6pt}
+\widowpenalty=10000
+\makeatletter % pages de flottants : contenu en haut de page, pas centré verticalement
+\setlength{\@fptop}{0pt}\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\clubpenalty=10000
+
+% Titres : « 1 | Titre », filet bleu dessous.
+\titleformat{\chapter}[block]{\sffamily\huge\bfseries\color{utbmfonce}}
+  {\thechapter\hspace{0.45em}{\color{utbm}\rule[-0.15em]{1pt}{1.05em}}\hspace{0.45em}}{0pt}{}
+  [\vspace{4pt}{\color{utbm}\titlerule[0.8pt]}]
+\titleformat{name=\chapter,numberless}[block]{\sffamily\huge\bfseries\color{utbmfonce}}{}{0pt}{}
+  [\vspace{4pt}{\color{utbm}\titlerule[0.8pt]}]
+\titlespacing*{\chapter}{0pt}{0pt}{24pt}
+\titleformat{\section}{\sffamily\Large\bfseries\color{utbmfonce}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{utbmfonce}}{\thesubsection}{0.8em}{}
+
+% En-tête et pied de page sur toutes les pages, sauf la page de garde.
+\newif\ifcorps
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{utbmfonce}\nouppercase{\leftmark}}
+\fancyhead[R]{\small\sffamily\color{grisdoc}UTBM Express -- Rapport de conception}
+\fancyfoot[L]{\footnotesize\sffamily\color{grisdoc}UTBM -- AP4B -- Automne 2026}
+\fancyfoot[C]{\footnotesize\sffamily\color{grisdoc}Version \Version{} du \DateRendu}
+\fancyfoot[R]{\small\sffamily\color{utbmfonce}\thepage\ifcorps\,/\,\pageref{LastPage}\fi}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{utbm}\hrule height\headrulewidth width\headwidth \vskip-\headrulewidth}}
+\makeatletter\let\ps@plain\ps@fancy\makeatother
+
+% Vraie page A4 paysage (en-tête et pied de page horizontaux) pour les grandes figures.
+% Les \clearpage de \newgeometry et \restoregeometry font que seule cette page change de format.
+\newcommand{\debutpaysage}{%
+  \newgeometry{layoutwidth=297mm,layoutheight=210mm,margin=1.5cm,includeheadfoot,
+               headheight=14pt,headsep=14pt,footskip=30pt}%
+  \pdfpagewidth=297mm \pdfpageheight=210mm
+  \setlength{\headwidth}{\textwidth}}
+\newcommand{\finpaysage}{%
+  \restoregeometry
+  \pdfpagewidth=210mm \pdfpageheight=297mm
+  \setlength{\headwidth}{\textwidth}}
+% Figure seule sur une page paysage : #1 fichier, #2 légende, #3 étiquette.
+\makeatletter % \@parboxrestore : pleine largeur même si la page change au milieu d'une liste
+\newcommand{\figpaysage}[3]{%
+  \debutpaysage
+  {\@parboxrestore\parshape\z@\hsize\textwidth\linewidth\textwidth\centering
+   \includegraphics[width=\linewidth,height=\dimexpr\textheight-2.5\baselineskip\relax,keepaspectratio]{#1}\par
+   \captionof{figure}{#2}\label{#3}\par}%
+  \finpaysage}
+\makeatother
+
+% Diagramme placé juste sous son texte : il prend la hauteur qui reste sur la page
+% (5 lignes gardées pour la légende), sans dépasser la largeur du texte.
+\newcommand{\figdss}[3]{%
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=\dimexpr\pagegoal-\pagetotal-5\baselineskip\relax,keepaspectratio]{#1}
+    \caption{#2}\label{#3}
+  \end{figure}}
+
+\begin{document}
+
+% =========================================================== Page de garde
+% Tout est placé en absolu, en cm depuis le coin haut gauche de la page A4 :
+% bande bleue à gauche ; contenu aligné entre x = 3,8 et x = 18,5.
+\begin{titlepage}
+  % Tailles figées (celles du 11 pt) : la page de garde ne bouge pas si la taille du texte change.
+  \renewcommand{\scriptsize}{\fontsize{8}{9.5}\selectfont}\renewcommand{\footnotesize}{\fontsize{9}{11}\selectfont}%
+  \renewcommand{\small}{\fontsize{10}{12}\selectfont}\renewcommand{\large}{\fontsize{12}{14}\selectfont}%
+  \renewcommand{\LARGE}{\fontsize{17.28}{22}\selectfont}%
+  \newcommand{\etiquette}[1]{{\footnotesize\bfseries\leavevmode\color{utbm}\textls[100]{#1}\par}\vspace{9pt}}
+  \null
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.north west)},font=\sffamily]
+    % Bande verticale, avec un filet plus clair sur son bord.
+    \fill[utbmfonce] (0,0) rectangle (1.6,-29.7);
+    \fill[utbm] (1.6,0) rectangle (1.72,-29.7);
+    \node[rotate=90,anchor=west,inner sep=0pt,text=white,font=\sffamily\scriptsize\bfseries] at (0.8,-27.6)
+      {\textls[180]{UE AP4B\enspace·\enspace PROGRAMMATION ORIENTÉE OBJET\enspace·\enspace AUTOMNE 2026}};
+    % Logo
+    \node[anchor=north west,inner sep=0pt] at (3.8,-2.4) {\includegraphics[height=2.3cm]{logo_utbm.png}};
+    % Titre
+    \node[anchor=north west,inner sep=0pt] at (3.8,-9.6) {\begin{minipage}[t]{14.7cm}\raggedright
+      {\color{utbm}\large\bfseries\textls[60]{RAPPORT DE CONCEPTION}\par}
+      \vspace{0.4cm}
+      {\fontsize{50}{56}\selectfont\bfseries\color{utbmfonce}UTBM Express\par}
+      \vspace{0.35cm}
+      {\LARGE Adaptation numérique des \emph{Aventuriers du Rail}\par}
+      \vspace{0.7cm}
+      {\color{utbm}\rule{3.2cm}{3pt}\par}
+      \vspace{0.7cm}
+      \begin{minipage}{0.8\linewidth}
+        \large\color{utbmgris}
+        Conception orientée objet d'un jeu de plateau en ligne, construit sur le réseau de bus et de train qui relie les trois sites de l'UTBM.
+      \end{minipage}
+    \end{minipage}};
+    % Étudiants à gauche, encadrants à droite
+    \node[anchor=north west,inner sep=0pt] at (3.8,-20.6) {\begin{minipage}[t]{14.7cm}
+      \begin{minipage}[t]{0.55\linewidth}\raggedright
+        \etiquette{RÉALISÉ PAR}
+        {\large\linespread{1.3}\selectfont\Membres\par}
+      \end{minipage}\hfill
+      \begin{minipage}[t]{0.42\linewidth}\raggedleft
+        \etiquette{ENCADRÉ PAR}
+        {\large\linespread{1.3}\selectfont Franck GECHTER\\ Fatima-Zahrae EL-QORAYCHY\par}
+      \end{minipage}
+    \end{minipage}};
+    % Pied de page
+    \draw[utbm,line width=0.6pt] (3.8,-27.0) -- (18.5,-27.0);
+    \node[anchor=base west,inner sep=0pt,font=\sffamily\small,text=utbmgris] at (3.8,-27.6)
+      {Version \Version\enspace·\enspace mise à jour après la programmation};
+    \node[anchor=base east,inner sep=0pt,font=\sffamily\small,text=utbmgris] at (18.5,-27.6) {\DateRendu};
+  \end{tikzpicture}
+\end{titlepage}
+
+% ======================================================= Pages liminaires
+\pagenumbering{roman}
+\corpsfalse
+
+\chapter*{Résumé}\markboth{Résumé et table des matières}{}
+Ce rapport présente la conception orientée objet et la réalisation d'UTBM Express, une adaptation numérique du jeu de société \emph{Les Aventuriers du Rail}, dans le cadre de l'UE AP4B. Le plateau reprend le réseau de bus et de train qui relie les trois sites de l'UTBM. Les villes du jeu original y deviennent des arrêts réels et des bâtiments de l'UTBM, et les routes des tronçons de lignes réelles ou des trajets à pied ; les règles de l'édition USA sont conservées. Le rapport décrit les besoins (acteurs, cas d'utilisation et scénarios), le comportement du système (diagrammes de séquence système, d'activité et d'états-transitions) et son organisation interne (diagrammes de classes, de séquence de conception et de paquetages). Il relie chaque cas d'utilisation aux classes qui le réalisent, puis montre comment le jeu a été programmé en Java.
+
+\medskip\noindent\textbf{Mots-clés :} UML, conception orientée objet, Java, diagrammes de cas d'utilisation, de séquence, d'activité, d'états-transitions, de classes et de paquetages, modèle-vue-contrôleur, jeu de plateau.
+
+\section*{Historique des versions}
+\begin{table}[H]
+  \vspace{-8pt}
+  \centering\small
+  \caption{Historique des versions du rapport}\label{tab-versions}
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Version} & \textbf{Date} & \textbf{Objet} \\
+    \midrule
+    1 & 18 décembre 2026 & Rapport de conception initial \\
+    1.1 & 22 décembre 2026 & Ajout des diagrammes d'états-transitions, de séquence de conception et de paquetages ; accesseurs ajoutés au diagramme de classes \\
+    2 & 8 janvier 2027 & Ajout de la réalisation en Java et d'un second diagramme de classes ; départ d'un joueur, dernier tour et cartes visibles précisés ; résultats de parties automatiques \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{Table des matières}
+\setcounter{tocdepth}{1} % chapitres et sections, sur deux colonnes
+\setlength{\multicolsep}{0pt}\setlength{\columnsep}{18pt}
+\begin{multicols}{2}\small
+\makeatletter\patchcmd{\l@chapter}{1.0em}{0.3em}{}{}\@starttoc{toc}\makeatother
+\end{multicols}
+
+% ============================================================ Corps
+\clearpage
+\pagenumbering{arabic}
+\corpstrue
+
+\input{chapitres/01_introduction}
+\input{chapitres/02_adaptation}
+\input{chapitres/03_besoins}
+\input{chapitres/04_dynamique}
+\addtocontents{toc}{\protect\columnbreak} % deuxième colonne de la table des matières
+\input{chapitres/05_statique}
+\input{chapitres/06_tracabilite}
+\input{chapitres/07_code}
+\input{chapitres/09_conclusion}
+
+
+\end{document}
