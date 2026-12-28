@@ -1,0 +1,13 @@
+# Les mêmes fins de ligne pour tout le groupe, quel que soit le système
+* text=auto eol=lf
+*.cmd text eol=crlf
+
+# Les diagrammes gardent les octets écrits par draw.io
+*.drawio -text
+
+*.docx binary
+*.gif binary
+*.jpg binary
+*.pdf binary
+*.png binary
+*.ttf binary

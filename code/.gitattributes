@@ -1,0 +1,6 @@
+# Les mêmes fins de ligne pour tout le groupe, quel que soit le système
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ttf binary
+*.png binary
+*.jpg binary

@@ -1,0 +1,11 @@
+# Produit par Maven
+target/
+
+# Réglages personnels des éditeurs
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/

@@ -1,0 +1,5 @@
+# Produit par LaTeX
+build/
+
+# La vidéo, trop lourde pour les sources, se télécharge dans la version publiée
+video/*.mp4
