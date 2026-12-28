@@ -59,7 +59,7 @@ Le plateau repose sur des données réelles : fichiers GTFS des réseaux Optymo
 
 ## 2. Essayer le jeu
 
-Il n'y a rien à compiler : un seul fichier contient le jeu, ses données et ses images. Il faut un ordinateur sous Windows et **Java 17 ou plus récent**.
+Il n'y a rien à compiler : un seul fichier contient le jeu, ses données et ses images. Il faut **Java 17 ou plus récent**. Les commandes ci-dessous sont celles de Windows.
 
 **1. Vérifier Java.** Ouvrir PowerShell et saisir :
 
@@ -113,6 +113,7 @@ Sans deuxième ordinateur, le bouton « Ouvrir une autre fenêtre du jeu », d
 | Le double-clic n'ouvre rien, ou ouvre un autre logiciel | Utiliser la commande `java -jar`. |
 | « Numéro de salle incorrect » alors que le numéro est bon | Un champ « Adresse de l'hôte » apparaît : y saisir l'adresse affichée chez l'hôte. Vérifier aussi que les deux ordinateurs sont sur le même Wi-Fi et que l'autorisation de Windows a été acceptée. |
 | Aucun ordinateur ne trouve l'hôte sur le Wi-Fi de l'UTBM | Ce réseau bloque peut-être les échanges entre appareils : relier les ordinateurs au partage de connexion d'un téléphone. |
+| L'ordinateur est sous macOS ou Linux | Installer Java depuis [adoptium.net](https://adoptium.net/temurin/releases/?version=21), puis utiliser la commande `java -jar`. La fenêtre du jeu n'y a pas encore été essayée : dire dans un avis ce qui se passe. |
 
 Le [mode d'emploi complet](code/README.md) décrit chaque geste du jeu.
 
