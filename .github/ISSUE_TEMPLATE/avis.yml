@@ -1,0 +1,61 @@
+name: Donner son avis
+description: Un problème, une idée ou un simple avis, après avoir essayé le jeu, regardé la vidéo ou lu un document.
+title: "[Avis] "
+labels: ["avis"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Un sujet par Issue. Les trois premières réponses suffisent ; les suivantes aident à reproduire un problème.
+  - type: dropdown
+    id: nature
+    attributes:
+      label: De quoi s'agit-il ?
+      options:
+        - "Un problème : quelque chose ne marche pas comme prévu"
+        - "Une idée ou un changement souhaité"
+        - "Un avis : tout a bien marché, ou une remarque générale"
+    validations:
+      required: true
+  - type: dropdown
+    id: sujet
+    attributes:
+      label: Sur quoi ?
+      options:
+        - "L'installation ou le lancement du jeu"
+        - "Le jeu sur un seul ordinateur"
+        - "Le jeu avec un ordinateur par joueur"
+        - "La vidéo ou le texte à dire"
+        - "Le rapport, un diagramme ou un autre document"
+        - "Un point sur lequel le groupe doit se prononcer"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Que s'est-il passé, ou que proposez-vous ?
+      description: Pour un problème, dire ce qui a été fait, ce qui était attendu et ce qui s'est passé. Une capture d'écran se glisse ici à la souris.
+    validations:
+      required: true
+  - type: input
+    id: fiche
+    attributes:
+      label: Numéro dans la fiche d'essai, s'il y en a un
+      description: La fiche est dans la partie 5 du README.
+  - type: input
+    id: partie
+    attributes:
+      label: Nombre de joueurs et d'ordinateurs
+      placeholder: 3 joueurs, 2 ordinateurs
+  - type: input
+    id: java
+    attributes:
+      label: Système et version de Java
+      description: La commande `java -version` donne la version de Java.
+      placeholder: Windows 11, Java 21
+  - type: input
+    id: ecran
+    attributes:
+      label: Définition et mise à l'échelle de l'écran
+      description: Utile si un texte est coupé ou trop petit. Sous Windows, dans Paramètres, Système, Affichage.
+      placeholder: 1920 × 1080, 125 %
