@@ -1,0 +1,136 @@
+<mxfile host="Electron" type="device">
+  <diagram id="etats-partie" name="Etats d'une partie">
+    <mxGraphModel dx="1200" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1080" pageHeight="1304" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="cadre" parent="1" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;width=330;height=28;align=left;spacingLeft=10;fontStyle=1;fontSize=12;fillColor=#DAE8FC;strokeColor=#000000;" value="stm Partie – Cycle de vie (EtatPartie)" vertex="1">
+          <mxGeometry height="1260" width="1040" x="20" y="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="initial" parent="1" style="ellipse;html=1;fillColor=#222222;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="24" width="24" x="508" y="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="creee" parent="1" style="swimlane;html=1;rounded=1;arcSize=14;startSize=30;fontStyle=1;fontSize=13;fillColor=#DAE8FC;swimlaneFillColor=#FFFFFF;strokeColor=#6C8EBF;collapsible=0;container=1;" value="CREEE" vertex="1">
+          <mxGeometry height="100" width="440" x="300" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="creee-int" parent="creee" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacingLeft=10;" value="ajouterJoueur(pseudo) / attribuer une couleur de pions&lt;br&gt;retirerJoueur(joueur) / libérer sa place&lt;br&gt;retirerHote() / transmettreRoleHote()" vertex="1">
+          <mxGeometry height="68" width="440" y="31" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lancee" parent="1" style="swimlane;html=1;rounded=1;arcSize=5;startSize=30;fontStyle=1;fontSize=13;fillColor=#F5F5F5;swimlaneFillColor=#FFFFFF;strokeColor=#666666;collapsible=0;container=1;" value="Partie lancée" vertex="1">
+          <mxGeometry height="570" width="560" x="240" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="lancee-int" parent="lancee" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacingLeft=10;" value="retirerJoueur(joueur) [plusieurs joueurs restants] / joueur.quitter()" vertex="1">
+          <mxGeometry height="30" width="560" y="31" as="geometry" />
+        </mxCell>
+        <mxCell id="lancee-sep" parent="lancee" style="line;html=1;strokeWidth=1;strokeColor=#666666;fillColor=none;" value="" vertex="1">
+          <mxGeometry height="8" width="560" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="initial-lancee" parent="lancee" style="ellipse;html=1;fillColor=#222222;strokeColor=none;" value="" vertex="1">
+          <mxGeometry height="18" width="18" x="271" y="76" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mise" parent="lancee" style="swimlane;html=1;rounded=1;arcSize=14;startSize=30;fontStyle=1;fontSize=13;fillColor=#DAE8FC;swimlaneFillColor=#FFFFFF;strokeColor=#6C8EBF;collapsible=0;container=1;" value="MISE_EN_PLACE" vertex="1">
+          <mxGeometry height="80" width="440" x="60" y="126" as="geometry" />
+        </mxCell>
+        <mxCell id="mise-int" parent="mise" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacingLeft=10;" value="choisirTicketsDeDepart(joueur, gardes) [au moins 2 tickets gardés]&lt;br&gt;/ remettre les autres sous la pioche" vertex="1">
+          <mxGeometry height="48" width="440" y="31" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cours" parent="lancee" style="swimlane;html=1;rounded=1;arcSize=14;startSize=30;fontStyle=1;fontSize=13;fillColor=#DAE8FC;swimlaneFillColor=#FFFFFF;strokeColor=#6C8EBF;collapsible=0;container=1;" value="EN_COURS" vertex="1">
+          <mxGeometry height="80" width="440" x="60" y="276" as="geometry" />
+        </mxCell>
+        <mxCell id="cours-int" parent="cours" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacingLeft=10;" value="fin du tour [plus de 2 pions et au moins un joueur peut agir]&lt;br&gt;/ passerAuJoueurSuivant()" vertex="1">
+          <mxGeometry height="48" width="440" y="31" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dernier" parent="lancee" style="swimlane;html=1;rounded=1;arcSize=14;startSize=30;fontStyle=1;fontSize=13;fillColor=#DAE8FC;swimlaneFillColor=#FFFFFF;strokeColor=#6C8EBF;collapsible=0;container=1;" value="DERNIER_TOUR" vertex="1">
+          <mxGeometry height="80" width="440" x="60" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="dernier-int" parent="dernier" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacingLeft=10;" value="fin du tour [dernier tour non terminé et au moins un joueur peut agir]&lt;br&gt;/ passerAuJoueurSuivant()" vertex="1">
+          <mxGeometry height="48" width="440" y="31" as="geometry" />
+        </mxCell>
+
+        <mxCell id="terminee" parent="1" style="rounded=1;arcSize=25;whiteSpace=wrap;html=1;fontStyle=1;fontSize=13;fillColor=#DAE8FC;strokeColor=#6C8EBF;" value="TERMINEE" vertex="1">
+          <mxGeometry height="44" width="240" x="400" y="980" as="geometry" />
+        </mxCell>
+        <mxCell id="final" parent="1" style="ellipse;html=1;shape=endState;fillColor=#222222;strokeColor=#222222;" value="" vertex="1">
+          <mxGeometry height="28" width="28" x="506" y="1064" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t1" edge="1" parent="1" source="initial" target="creee" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t1-txt" parent="1" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacing=0;" value="/ initialiserPartie(nbJoueurs) ; genererNumeroSalle()" vertex="1">
+          <mxGeometry height="20" width="320" x="532" y="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t2" edge="1" parent="1" source="creee" target="lancee" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t2-txt" parent="1" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacing=0;" value="when (salle complète) / demarrer()" vertex="1">
+          <mxGeometry height="20" width="260" x="532" y="274" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t3" edge="1" parent="lancee" source="initial-lancee" target="mise" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t4" edge="1" parent="lancee" source="mise" target="cours" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t4-txt" parent="lancee" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacing=0;" value="when (tous les joueurs présents&lt;br&gt;ont choisi leurs tickets)" vertex="1">
+          <mxGeometry height="34" width="255" x="292" y="224" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t5" edge="1" parent="lancee" source="cours" target="dernier" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t5-txt" parent="lancee" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacing=0;" value="fin du tour [2 pions ou moins et au moins&lt;br&gt;un joueur peut agir]&lt;br&gt;/ toursRestants = nombre de joueurs&lt;br&gt;au lancement ; passerAuJoueurSuivant()" vertex="1">
+          <mxGeometry height="64" width="262" x="292" y="374" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t6" edge="1" parent="1" source="dernier" target="terminee" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="t6-txt" parent="1" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacing=0;" value="fin du tour [dernier tour terminé ou plus&lt;br&gt;aucun joueur ne peut agir]&lt;br&gt;/ calculerScoresFinaux()" vertex="1">
+          <mxGeometry height="50" width="270" x="532" y="908" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t7" edge="1" parent="1" source="cours" target="terminee" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210" y="636" />
+              <mxPoint x="210" y="1002" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t7-txt" parent="1" style="text;html=1;fontSize=12;align=right;verticalAlign=middle;spacing=0;" value="fin du tour&lt;br&gt;[plus aucun joueur&lt;br&gt;ne peut agir]&lt;br&gt;/ calculerScoresFinaux()" vertex="1">
+          <mxGeometry height="64" width="160" x="40" y="760" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t8" edge="1" parent="1" source="lancee" target="terminee" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=1;exitY=0.0263;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="830" y="335" />
+              <mxPoint x="830" y="1002" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="t8-txt" parent="1" style="text;html=1;fontSize=12;align=left;verticalAlign=middle;spacing=0;" value="retirerJoueur(joueur)&lt;br&gt;[un seul joueur restant]&lt;br&gt;/ déclarer ce joueur gagnant" vertex="1">
+          <mxGeometry height="50" width="200" x="842" y="767" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t9" edge="1" parent="1" source="terminee" target="final" style="edgeStyle=none;rounded=0;html=1;endArrow=open;strokeColor=#333333;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="note" parent="1" style="shape=note;whiteSpace=wrap;html=1;size=14;align=left;verticalAlign=middle;spacingLeft=8;fillColor=#FFF2CC;strokeColor=#D6B656;fontFamily=Helvetica;fontSize=12;fontColor=#000000;" value="when (condition) : le passage est automatique, dès que la condition devient vraie.&lt;br&gt;demarrer() fait la mise en place : 28 pions et 4 cartes Ligne par joueur, 5 cartes visibles, 3 tickets mission proposés à chacun.&lt;br&gt;fin du tour : le joueur courant a fini son action, ne peut pas agir ou a quitté la partie (« Jouer son tour », 2a et *a) ; les pions comptés sont les siens.&lt;br&gt;Départ de l'hôte : avant le lancement, sa place se libère s'il jouait ; après, la partie continue sans lui.&lt;br&gt;Dernier tour : toursRestants compte tous les joueurs du lancement ; le tour d'un joueur parti est sauté.&lt;br&gt;Une demande refusée (numéro de salle, pseudo, cartes, route, tickets) laisse la partie dans le même état.&lt;br&gt;« Partie lancée » regroupe trois états : ce n'est pas une valeur de l'énumération EtatPartie." vertex="1">
+          <mxGeometry height="136" width="960" x="60" y="1120" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
